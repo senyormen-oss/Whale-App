@@ -383,6 +383,7 @@ export const uz: Record<Key, string> = {
   'auth.err.phone': "O'zbekiston mobil raqamini kiriting (+998 dan keyin 9 raqam).",
   'auth.err.code': "Kod noto'g'ri yoki muddati tugagan. Yangisini so'rang.",
   'auth.err.sms': "SMS yuborib bo'lmadi. Keyinroq urinib ko'ring yoki pochta orqali kiring.",
+  'auth.err.wait': "Bu raqamga kod yaqinda yuborilgan. Yangisini {s} soniyadan keyin so'rash mumkin.",
   'welcome.title': 'Sizni qanday chaqiramiz?',
   'welcome.hint': "Ism profilingizda va so'rovlaringizda ko'rsatiladi.",
   'welcome.continue': 'Davom etish',

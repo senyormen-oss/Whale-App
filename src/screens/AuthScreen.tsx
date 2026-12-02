@@ -145,15 +145,18 @@ function PhoneLogin({ onBack, openLegal }: { onBack: () => void; openLegal: (doc
     const normalized = normalizeUzPhone(phoneInput)
     if (!normalized) return setError(t('auth.err.phone'))
     if (step === 'phone' && !agreed) return setError(t('auth.acceptTerms'))
+    if (cooldown > 0) return
     setBusy(true)
-    const { error: err } = await sendPhoneCode(normalized)
+    const { error: err, retryAfter } = await sendPhoneCode(normalized)
     setBusy(false)
+    setCooldown(retryAfter)
     if (err) return setError(err)
     setE164(normalized)
     setStep('code')
     setCode('')
-    setCooldown(60)
   }
+
+  const sendLocked = busy || cooldown > 0
 
   async function verify(e: React.FormEvent) {
     e.preventDefault()
@@ -200,8 +203,8 @@ function PhoneLogin({ onBack, openLegal }: { onBack: () => void; openLegal: (doc
             <button type="button" onClick={() => openLegal('privacy')} style={{ ...linkBtn, fontSize: 12.5 }}>{t('legal.privacy')}</button>.
           </Checkbox>
           <ErrorLine message={error} />
-          <button type="submit" disabled={busy} className={busy ? '' : 'tiffany-glow'} style={{ ...primaryBtn, opacity: busy ? 0.7 : 1, cursor: busy ? 'wait' : 'pointer' }}>
-            {busy ? t('auth.sendingCode') : t('auth.sendCode')}
+          <button type="submit" disabled={sendLocked} className={sendLocked ? '' : 'tiffany-glow'} style={{ ...primaryBtn, opacity: sendLocked ? 0.6 : 1, cursor: busy ? 'wait' : cooldown > 0 ? 'not-allowed' : 'pointer' }}>
+            {busy ? t('auth.sendingCode') : cooldown > 0 ? t('auth.resendIn', { s: cooldown }) : t('auth.sendCode')}
           </button>
           <div style={{ textAlign: 'center', marginTop: 4 }}>
             <button type="button" onClick={onBack} style={linkBtn}>{t('auth.useEmail')}</button>

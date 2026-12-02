@@ -394,6 +394,7 @@ export const en = {
   'auth.err.phone': 'Enter a valid Uzbekistan mobile number (9 digits after +998).',
   'auth.err.code': 'The code is wrong or has expired. Request a new one.',
   'auth.err.sms': 'Could not send the SMS. Please try again later or sign in with email.',
+  'auth.err.wait': 'A code was sent to this number a moment ago. You can request a new one in {s} s.',
   'welcome.title': 'What should we call you?',
   'welcome.hint': 'Your name is shown in your profile and in your requests.',
   'welcome.continue': 'Continue',

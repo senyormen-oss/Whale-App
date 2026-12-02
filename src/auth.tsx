@@ -14,7 +14,8 @@ interface AuthState {
   signOut: () => Promise<void>
   resendConfirmation: (email: string) => Promise<{ error: string | null }>
   /** Sends a one-time code by SMS (creates the account on first use). */
-  sendPhoneCode: (phone: string) => Promise<{ error: string | null }>
+  /** retryAfter: seconds until the next code may be requested. */
+  sendPhoneCode: (phone: string) => Promise<{ error: string | null; retryAfter: number }>
   verifyPhoneCode: (phone: string, code: string) => Promise<{ error: string | null }>
   resetPassword: (email: string) => Promise<{ error: string | null }>
   updatePassword: (password: string) => Promise<{ error: string | null }>
@@ -144,7 +145,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         data: { terms_accepted_at: new Date().toISOString(), terms_version: LEGAL.termsVersion, privacy_version: LEGAL.privacyVersion },
       },
     })
-    return { error: error ? friendlyAuthError(error.message) : null }
+    if (!error) return { error: null, retryAfter: 60 }
+    // Supabase allows one code per number per minute ("...only request this after 42 seconds").
+    const wait = /after (\d+) seconds?/i.exec(error.message)
+    if (wait) return { error: t('auth.err.wait', { s: Number(wait[1]) }), retryAfter: Number(wait[1]) }
+    // A failed attempt still counts against the SMS limits, so the button pauses after errors too;
+    // repeated taps would otherwise use up the hourly limit for everyone.
+    const friendly = friendlyAuthError(error.message)
+    return { error: friendly, retryAfter: friendly === t('auth.err.rate') ? 120 : 30 }
   }
 
   async function verifyPhoneCode(phone: string, code: string) {
