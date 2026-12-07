@@ -117,6 +117,9 @@ export const en = {
   'home.offer.title': 'Become a Whale specialist',
   'home.offer.text': 'Are you a photographer, videographer, designer or marketer? Send your listing, and after approval clients can find and request you.',
   'home.offer.cta': 'Apply as a specialist',
+  'home.about.title': 'About Whale',
+  'home.about.p1': 'Whale is an online service for finding and booking digital specialists in Uzbekistan: photographers, videographers, mobile creators, SMM managers, targeting experts, designers, developers, bloggers and models in Tashkent, Samarkand and other cities.',
+  'home.about.p2': 'Every listing is reviewed by the Whale team. Compare portfolios, prices and honest client reviews, pick a convenient date and book a specialist online - no middlemen and no endless messaging.',
 
   // search
   'search.title': 'Find Specialists',

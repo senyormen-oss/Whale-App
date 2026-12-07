@@ -7,6 +7,7 @@ import { useSpecialists } from '../specialistsData'
 import { useI18n, formatNumber } from '../i18n'
 import UserAvatar from '../UserAvatar'
 import { useAuthGate } from '../authGate'
+import { pathFor } from '../lib/routes'
 import { useNotifications, describeNotification, type AppNotification } from '../notifications'
 import { CATEGORY_ICONS, LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
 
@@ -500,6 +501,39 @@ export default function HomeScreen({ onNavigate }: Props) {
           </button>
         </div>
       </div>
+
+      {/* About Whale: plain text plus real links, so search engines (and
+          people) understand what the site is and can reach every category. */}
+      <section aria-labelledby="about-whale" style={{ padding: '28px 20px 8px' }}>
+        <h2 id="about-whale" style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 800 }}>{t('home.about.title')}</h2>
+        <p style={{ margin: '0 0 8px', fontSize: 13, lineHeight: 1.6, color: 'rgba(var(--fg-rgb),calc(0.6 * var(--tb)))' }}>
+          {t('home.about.p1')}
+        </p>
+        <p style={{ margin: '0 0 14px', fontSize: 13, lineHeight: 1.6, color: 'rgba(var(--fg-rgb),calc(0.6 * var(--tb)))' }}>
+          {t('home.about.p2')}
+        </p>
+        <nav aria-label={t('home.categories')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {CATEGORIES.map(cat => {
+            const screen: Screen = { name: 'search', category: cat.key }
+            return (
+              <a
+                key={cat.key}
+                href={pathFor(screen)}
+                onClick={e => { e.preventDefault(); onNavigate(screen) }}
+                style={{
+                  fontSize: 12, fontWeight: 600, padding: '6px 10px', borderRadius: 999, textDecoration: 'none',
+                  color: 'var(--accent-text)', background: 'rgba(10,186,181,0.08)', border: '1px solid rgba(10,186,181,0.2)',
+                }}
+              >
+                {categoryLabel(cat.key)}
+              </a>
+            )
+          })}
+        </nav>
+        <p style={{ margin: '18px 0 0', fontSize: 11, color: 'rgba(var(--fg-rgb),calc(0.4 * var(--tb)))' }}>
+          © {new Date().getFullYear()} Whale · whaleapp.uz
+        </p>
+      </section>
 
     </div>
   )

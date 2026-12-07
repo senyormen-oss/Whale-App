@@ -113,6 +113,9 @@ export const uz: Record<Key, string> = {
   'home.offer.title': "Whale mutaxassisi bo'ling",
   'home.offer.text': "Siz fotograf, videograf, dizayner yoki marketologmisiz? Anketangizni yuboring, tasdiqlangach mijozlar sizni topib, so'rov qoldirishi mumkin.",
   'home.offer.cta': 'Anketa yuborish',
+  'home.about.title': 'Whale haqida',
+  'home.about.p1': "Whale - O'zbekistondagi raqamli mutaxassislarni topish va band qilish uchun onlayn xizmat. Bu yerda Toshkent, Samarqand va boshqa shaharlardan fotograflar, videograflar, mobilograflar, SMM mutaxassislari, targetologlar, dizaynerlar, dasturchilar, blogerlar va modellar jamlangan.",
+  'home.about.p2': "Har bir anketa Whale jamoasi tomonidan tekshiriladi. Portfolio, narxlar va mijozlarning halol sharhlarini ko'ring, qulay sanani tanlang va mutaxassisni onlayn band qiling - vositachilarsiz va uzoq yozishmalarsiz.",
 
   'search.title': 'Mutaxassislarni qidirish',
   'search.placeholder': "Ism, ko'nikma, toifa...",

@@ -73,6 +73,8 @@ function render(shell: string, page: { title: string; description: string; path:
     .replace(/<meta\s+(?:name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
     .replace('</head>', `    ${tags}\n  </head>`)
+    // The shell carries the home page's text for robots; other pages use their own.
+    .replace(/<noscript id="home-about">[\s\S]*?<\/noscript>\s*/i, '')
     .replace('<div id="root"></div>', `<div id="root"></div>\n    <noscript>${page.body}</noscript>`)
 }
 
