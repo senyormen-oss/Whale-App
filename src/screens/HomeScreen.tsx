@@ -45,7 +45,7 @@ export default function HomeScreen({ onNavigate }: Props) {
   const { catalog: specialists } = useSpecialists()
   const { user } = useAuth()
   const { requireAuth } = useAuthGate()
-  const firstName = ((user?.user_metadata?.full_name as string) || '').trim().split(' ')[0] || t('home.there')
+  const firstName = ((user?.user_metadata?.full_name as string) || '').trim().split(' ')[0]
 
   useEffect(() => {
     if (!showNotifications) return
@@ -93,10 +93,11 @@ export default function HomeScreen({ onNavigate }: Props) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
           <div>
             <p style={{ color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', fontSize: 13, margin: '0 0 4px', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-              {t(greetingKey())}
+              {user ? t(greetingKey()) : t('home.welcomeGuest')}
             </p>
             <h1 className="gradient-text" style={{ margin: 0, fontSize: 26, fontWeight: 800, lineHeight: 1.2 }}>
-              {user ? firstName : t('home.guestTitle')}
+              {/* Guests: "Welcome to Whale / Find a specialist"; members: their first name, or "Welcome" if none is set. */}
+              {!user ? t('home.guestTitle') : firstName || t('home.welcome')}
             </h1>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', position: 'relative' }}>

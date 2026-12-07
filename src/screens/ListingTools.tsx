@@ -11,7 +11,7 @@ import { useConfirm } from '../confirm'
 import { uploadChatImage, updateSpecialistListing, removeUploadedFiles } from '../lib/queries'
 import { resizeImage } from '../lib/image'
 import { MAX_VIDEOS, uploadPortfolioVideo } from '../lib/profile'
-import { Folder, Loader2, X, PenSquare, Video } from '../icons'
+import { Folder, Loader2, X, PenSquare, Video, ImageIcon } from '../icons'
 
 const MAX_PORTFOLIO = 12
 
@@ -48,6 +48,47 @@ export default function ListingTools({ listing, onChange }: { listing: Specialis
     }
   }
 
+  const bannerRef = useRef<HTMLInputElement>(null)
+  const [bannerBusy, setBannerBusy] = useState(false)
+
+  /** The listing banner (cover) is the wide picture at the top of the listing and on catalog cards. */
+  async function setBanner(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || !user) return
+    setBannerBusy(true)
+    try {
+      const old = listing.cover
+      const url = await uploadChatImage(await resizeImage(file, 2000), user.id)
+      onChange(await updateSpecialistListing(listing.id, { cover: url }))
+      // Delete the previous banner file unless it is also a portfolio photo.
+      if (old && !listing.portfolio.includes(old)) await removeUploadedFiles([old]).catch(() => {})
+      notify(t('banner.saved'), 'success')
+    } catch (err) {
+      console.error('Failed to upload banner', err)
+      notify(err instanceof Error && err.message && !/decode|canvas|encode/.test(err.message) ? err.message : t('err.portfolio'))
+    } finally {
+      setBannerBusy(false)
+    }
+  }
+
+  async function removeBanner() {
+    const ok = await confirm({ title: t('banner.removeTitle'), confirmLabel: t('banner.remove'), danger: true })
+    if (!ok) return
+    setBannerBusy(true)
+    try {
+      const old = listing.cover
+      onChange(await updateSpecialistListing(listing.id, { cover: '' }))
+      if (old && !listing.portfolio.includes(old)) await removeUploadedFiles([old]).catch(() => {})
+      notify(t('banner.removed'), 'success')
+    } catch (err) {
+      console.error('Failed to remove banner', err)
+      notify(t('err.portfolio'))
+    } finally {
+      setBannerBusy(false)
+    }
+  }
+
   async function save(portfolio: string[], extra: { cover?: string } = {}) {
     const saved = await updateSpecialistListing(listing.id, { portfolio, ...extra })
     onChange(saved)
@@ -67,7 +108,7 @@ export default function ListingTools({ listing, onChange }: { listing: Specialis
         urls.push(await uploadChatImage(resized, user.id))
       }
       const next = [...listing.portfolio, ...urls]
-      // The first portfolio photo doubles as the listing cover until the specialist has one.
+      // Until the specialist uploads a banner, the first portfolio photo serves as one.
       await save(next, listing.cover ? {} : { cover: next[0] })
       notify(t('portfolio.added'), 'success')
     } catch (err) {
@@ -107,6 +148,47 @@ export default function ListingTools({ listing, onChange }: { listing: Specialis
       </button>
 
       <PriceListEditor specialistId={listing.id} />
+
+      <div>
+        <h2 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <ImageIcon size={16} color="var(--accent-text)" strokeWidth={2} /> {t('banner.title')}
+        </h2>
+        <p style={{ margin: '0 0 10px', fontSize: 12.5, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))', lineHeight: 1.5 }}>{t('banner.hint')}</p>
+        <div
+          style={{
+            position: 'relative', aspectRatio: '8 / 3', borderRadius: 14, overflow: 'hidden',
+            background: listing.cover ? 'var(--surface)' : 'linear-gradient(135deg, #0a5c5a 0%, #0ABAB5 55%, rgba(10,186,181,0.25) 100%)',
+          }}
+        >
+          {listing.cover && <img src={listing.cover} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+          {bannerBusy && (
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Loader2 className="spin" size={24} color="#fff" strokeWidth={2} />
+            </div>
+          )}
+        </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <button
+            type="button"
+            onClick={() => bannerRef.current?.click()}
+            disabled={bannerBusy}
+            style={{ flex: 1, padding: '11px 0', borderRadius: 12, border: 'none', background: '#0ABAB5', color: '#080808', fontSize: 13, fontWeight: 800 }}
+          >
+            {listing.cover ? t('banner.replace') : t('banner.upload')}
+          </button>
+          {listing.cover && (
+            <button
+              type="button"
+              onClick={removeBanner}
+              disabled={bannerBusy}
+              style={{ padding: '11px 16px', borderRadius: 12, border: '1px solid rgba(255,77,109,0.4)', background: 'transparent', color: '#ff4d6d', fontSize: 13, fontWeight: 700 }}
+            >
+              {t('banner.remove')}
+            </button>
+          )}
+        </div>
+        <input ref={bannerRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={setBanner} style={{ display: 'none' }} />
+      </div>
 
       <div>
         <h2 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
