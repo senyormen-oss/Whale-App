@@ -243,7 +243,7 @@ export default function SpecialistCalendar({ listings, orders, onOrdersChanged }
                   const taken = selOrders.find(o => o.status === 'confirmed' && overlaps(slotRange(o.bookingSlot), range))
                   return (
                     <span key={iv.id} style={{ ...chip, background: taken ? 'rgba(245,166,35,0.16)' : chip.background, color: taken ? '#C77F0A' : chip.color }}>
-                      {iv.start}–{iv.end}
+                      {iv.start}-{iv.end}
                       {!selPast && (
                         <button
                           type="button"
@@ -349,7 +349,7 @@ function WeekdayRow({ label, intervals, busy, onDelete, onAdd }: {
           {intervals.length === 0 && <span style={{ fontSize: 12.5, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', paddingTop: 5 }}>{t('cal.dayOff')}</span>}
           {intervals.map(iv => (
             <span key={iv.id} style={chip}>
-              {iv.start}–{iv.end}
+              {iv.start}-{iv.end}
               <button type="button" disabled={busy} aria-label={t('portfolio.remove')} style={chipX} onClick={() => onDelete(iv.id)}><X size={12} strokeWidth={2.4} /></button>
             </span>
           ))}

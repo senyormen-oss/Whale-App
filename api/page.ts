@@ -93,11 +93,11 @@ export default async function handler(req: Request): Promise<Response> {
     const slug = SLUG_BY_KEY[sp.category_key]
     const category = CATEGORY_BY_SLUG[slug]?.ru ?? 'Специалист'
     const path = `/specialist/${sp.id}`
-    const title = `${sp.name} — ${category}, ${sp.city} | Whale`
+    const title = `${sp.name} - ${category}, ${sp.city} | Whale`
     const description = clip(`${category} ${sp.name}, ${sp.city}. ${sp.bio ? sp.bio.trim().replace(/\.?$/, '. ') : ''}Портфолио, отзывы, цены и онлайн-бронирование в Whale.`)
     // Messengers do not show SVG previews (generated initials avatars are SVG).
     const image = [sp.cover, sp.avatar].find(u => u && !/\.svg(\?|$)|\/svg(\?|$)/i.test(u)) ?? null
-    const body = `<h1>${esc(sp.name)} — ${esc(category)}, ${esc(sp.city)}</h1><p>${esc(sp.bio ?? '')}</p>`
+    const body = `<h1>${esc(sp.name)} - ${esc(category)}, ${esc(sp.city)}</h1><p>${esc(sp.bio ?? '')}</p>`
       + (slug ? `<p><a href="/${slug}">${esc(category)} в Узбекистане</a></p>` : '')
     const jsonLd = {
       '@context': 'https://schema.org',
@@ -125,7 +125,7 @@ export default async function handler(req: Request): Promise<Response> {
     const cat = CATEGORY_BY_SLUG[slug]
     if (!cat) return new Response(shell, { status: 404, headers })
     const rows = await query(`specialists?category_key=eq.${cat.key}&${COLUMNS}&order=rating.desc&limit=100`)
-    const title = `${cat.ru} в Узбекистане — цены, портфолио и отзывы | Whale`
+    const title = `${cat.ru} в Узбекистане - цены, портфолио и отзывы | Whale`
     const description = `${cat.ru} в Ташкенте и по Узбекистану: проверенные специалисты, портфолио, рейтинг и цены. Сравните и забронируйте онлайн в Whale.`
     const body = `<h1>${esc(cat.ru)} в Узбекистане</h1><ul>`
       + rows.map(r => `<li><a href="/specialist/${esc(r.id)}">${esc(r.name)}, ${esc(r.city)}</a></li>`).join('')

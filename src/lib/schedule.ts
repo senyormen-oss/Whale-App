@@ -112,5 +112,5 @@ export async function specialistSetOrderStatus(orderId: string, status: 'confirm
   if (error) throw error
 }
 
-/** "09:00-11:00" -> "09:00–11:00" for display. */
-export const showSlot = (slot: string) => slot.replace('-', '–')
+/** "09:00-11:00" -> "09:00-11:00" for display. */
+export const showSlot = (slot: string) => slot.replace('-', '-')

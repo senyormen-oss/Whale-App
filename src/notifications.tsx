@@ -25,7 +25,7 @@ export interface AppNotification {
 export function describeNotification(n: AppNotification): { title: string; detail: string } {
   const d = n.data
   const who = d.specialist_name ?? ''
-  const when = d.date ? `${formatDate(d.date)}, ${String(d.slot ?? '').replace('-', '–')}` : ''
+  const when = d.date ? `${formatDate(d.date)}, ${String(d.slot ?? '').replace('-', '-')}` : ''
   const price = d.amount != null ? formatOrderPrice({ amount: Number(d.amount), currency: (d.currency ?? 'UZS') as Currency, billing: (d.billing ?? 'one_time') as Billing }) : ''
   const svc = d.service ? localizeService(d.service) : ''
   switch (n.kind) {

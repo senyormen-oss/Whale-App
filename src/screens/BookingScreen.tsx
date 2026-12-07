@@ -147,7 +147,7 @@ export default function BookingScreen({ specialistId, packageId, serviceId, cust
   const svc = choice.startsWith('svc:') ? (services ?? []).find(x => `svc:${x.id}` === choice) ?? null : null
   const sub = plans.find(s => `plan:${s.id}` === choice) ?? plans[0]
   const hasPriceList = (services?.length ?? 0) > 0
-  const dateLabel = selectedDay ? formatDate(new Date(viewYear, viewMonth, selectedDay)) : '—'
+  const dateLabel = selectedDay ? formatDate(new Date(viewYear, viewMonth, selectedDay)) : '-'
   const dateKey = selectedDay ? dayKey(selectedDay) : ''
   const availableSlots = selectedDay ? (freeByDate[dateKey] ?? []) : []
 
@@ -501,7 +501,7 @@ export default function BookingScreen({ specialistId, packageId, serviceId, cust
             {[
               { label: t('book.specialist'), value: sp.name },
               { label: t('book.date'), value: dateLabel },
-              { label: t('book.time'), value: selectedSlot ? showSlot(selectedSlot) : '—' },
+              { label: t('book.time'), value: selectedSlot ? showSlot(selectedSlot) : '-' },
               { label: t('book.service'), value: summaryService },
             ].map(row => (
               <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: '1px solid rgba(var(--fg-rgb),0.05)' }}>

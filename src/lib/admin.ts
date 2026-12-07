@@ -88,7 +88,7 @@ export async function fetchAdminRequests(): Promise<AdminRequest[]> {
     id: r.id,
     userId: r.user_id,
     specialistId: r.specialist_id,
-    specialistName: specNames[r.specialist_id] ?? '—',
+    specialistName: specNames[r.specialist_id] ?? '-',
     clientName: clientNames[r.user_id] || t('common.client'),
     phone: r.phone ?? '',
     note: r.note ?? '',

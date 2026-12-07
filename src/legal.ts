@@ -42,11 +42,11 @@ function terms(lang: Lang): LegalSection[] {
   if (lang === 'ru') {
     return [
       { heading: '1. О Whale', body: [
-        `Whale — онлайн-маркетплейс, которым управляет ${op} («Whale», «мы»). Он помогает клиентам находить независимых креативных и цифровых специалистов (фотографов, видеографов, дизайнеров, маркетологов и других) и договариваться с ними о бронировании.`,
+        `Whale - онлайн-маркетплейс, которым управляет ${op} («Whale», «мы»). Он помогает клиентам находить независимых креативных и цифровых специалистов (фотографов, видеографов, дизайнеров, маркетологов и других) и договариваться с ними о бронировании.`,
         'Создавая аккаунт или пользуясь сервисом, вы соглашаетесь с настоящими Условиями. Если вы не согласны, не пользуйтесь Whale.',
       ] },
       { heading: "2. Наша роль", body: [
-        "Whale — платформа, которая соединяет клиентов с независимыми специалистами. Специалисты — независимые профессионалы, а не сотрудники или представители Whale. Сама услуга — это соглашение между клиентом и специалистом. Whale не является его стороной и не гарантирует качество, безопасность, законность или сроки оказания услуг.",
+        "Whale - платформа, которая соединяет клиентов с независимыми специалистами. Специалисты - независимые профессионалы, а не сотрудники или представители Whale. Сама услуга - это соглашение между клиентом и специалистом. Whale не является его стороной и не гарантирует качество, безопасность, законность или сроки оказания услуг.",
         "Команда Whale может помогать сторонам связаться и согласовать детали, например по телефону. Профили, портфолио, рейтинги и отзывы публикуют пользователи и команда; мы не проверяем каждое утверждение.",
       ] },
       { heading: '3. Аккаунт', body: [
@@ -80,11 +80,11 @@ function terms(lang: Lang): LegalSection[] {
   if (lang === 'uz') {
     return [
       { heading: '1. Whale haqida', body: [
-        `Whale — ${op} ("Whale", "biz") tomonidan boshqariladigan onlayn marketpleys. U mijozlarga mustaqil ijodiy va raqamli mutaxassislarni (fotograflar, videograflar, dizaynerlar, marketologlar va boshqalar) topish hamda ular bilan band qilish bo'yicha kelishishga yordam beradi.`,
+        `Whale - ${op} ("Whale", "biz") tomonidan boshqariladigan onlayn marketpleys. U mijozlarga mustaqil ijodiy va raqamli mutaxassislarni (fotograflar, videograflar, dizaynerlar, marketologlar va boshqalar) topish hamda ular bilan band qilish bo'yicha kelishishga yordam beradi.`,
         "Hisob yaratish yoki xizmatdan foydalanish orqali siz ushbu Shartlarga rozilik bildirasiz. Rozi bo'lmasangiz, Whale'dan foydalanmang.",
       ] },
       { heading: "2. Bizning rolimiz", body: [
-        "Whale — mijozlarni mustaqil mutaxassislar bilan bog'laydigan platforma. Mutaxassislar mustaqil kasb egalari bo'lib, Whale'ning xodimlari yoki vakillari emas. Xizmatning o'zi mijoz va mutaxassis o'rtasidagi kelishuvdir. Whale uning tomoni emas va xizmat sifati, xavfsizligi, qonuniyligi yoki muddatiga kafolat bermaydi.",
+        "Whale - mijozlarni mustaqil mutaxassislar bilan bog'laydigan platforma. Mutaxassislar mustaqil kasb egalari bo'lib, Whale'ning xodimlari yoki vakillari emas. Xizmatning o'zi mijoz va mutaxassis o'rtasidagi kelishuvdir. Whale uning tomoni emas va xizmat sifati, xavfsizligi, qonuniyligi yoki muddatiga kafolat bermaydi.",
         "Whale jamoasi tomonlarga bog'lanish va tafsilotlarni kelishishda, masalan, telefon orqali yordam berishi mumkin. Profillar, portfoliolar, reytinglar va sharhlarni foydalanuvchilar va jamoa joylashtiradi; biz har bir ma'lumotni tekshirmaymiz.",
       ] },
       { heading: '3. Hisob', body: [

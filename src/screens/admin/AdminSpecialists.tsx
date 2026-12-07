@@ -273,14 +273,14 @@ function ModerationSheet({ listing, onClose, onDone }: { listing: Specialist; on
       <p style={heading}>{t('admin.owner')}</p>
       {contact ? (
         <div>
-          <p style={row}>{contact.fullName || '—'}</p>
+          <p style={row}>{contact.fullName || '-'}</p>
           {contact.phone && <a href={`tel:+${contact.phone}`} style={{ ...row, display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent-text)', textDecoration: 'none', fontWeight: 700 }}><Phone size={13} strokeWidth={2.2} /> +{contact.phone}</a>}
           {contact.email && <p style={{ ...row, display: 'flex', alignItems: 'center', gap: 6 }}><Mail size={13} strokeWidth={2} /> {contact.email}</p>}
         </div>
-      ) : <p style={row}>{listing.ownerId ? '…' : '—'}</p>}
+      ) : <p style={row}>{listing.ownerId ? '…' : '-'}</p>}
 
       <p style={heading}>{t('form.bio')}</p>
-      <p style={row}>{listing.bio || '—'}</p>
+      <p style={row}>{listing.bio || '-'}</p>
       {listing.qualification && (<><p style={heading}>{t('spec.qualification')}</p><p style={row}>{listing.qualification}</p></>)}
       <p style={heading}>{t('spec.pricing')}</p>
       <p style={row}>{formatNumber(listing.price)} {t('common.uzs')} · {t('spec.stat.experience')}: {listing.experience} · {t('spec.stat.age')}: {listing.age}</p>
@@ -289,7 +289,7 @@ function ModerationSheet({ listing, onClose, onDone }: { listing: Specialist; on
           <p style={heading}>{t('price.title')} · {services.length}</p>
           {services.map(s => (
             <p key={s.id} style={row}>
-              <strong>{s.title}</strong> — {formatServicePrice(s)}{s.billing === 'package' ? ` · ${t('price.sessions', { n: s.sessions })}` : ''}
+              <strong>{s.title}</strong> - {formatServicePrice(s)}{s.billing === 'package' ? ` · ${t('price.sessions', { n: s.sessions })}` : ''}
               {s.description && <><br /><span style={{ color: 'rgba(var(--fg-rgb),calc(0.55 * var(--tb)))' }}>{s.description}</span></>}
             </p>
           ))}
@@ -298,7 +298,7 @@ function ModerationSheet({ listing, onClose, onDone }: { listing: Specialist; on
       {listing.tags.length > 0 && (<><p style={heading}>{t('spec.skills')}</p><p style={row}>{listing.tags.join(', ')}</p></>)}
 
       <p style={heading}>{t('admin.portfolio')} · {listing.portfolio.length}</p>
-      {listing.portfolio.length === 0 ? <p style={row}>—</p> : (
+      {listing.portfolio.length === 0 ? <p style={row}>-</p> : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
           {listing.portfolio.map(url => (
             <a key={url} href={url} target="_blank" rel="noreferrer" style={{ aspectRatio: '1', borderRadius: 10, overflow: 'hidden', background: 'var(--surface)', display: 'block' }}>

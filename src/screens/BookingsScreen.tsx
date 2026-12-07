@@ -76,7 +76,7 @@ export default function BookingsScreen({ onNavigate }: Props) {
             return (
               <div key={p.id} className="glass pop-in" style={{ borderRadius: 18, padding: 16, border: '1px solid rgba(10,186,181,0.25)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>{sp?.name ?? '—'} · {localizeService(p.plan)}</p>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>{sp?.name ?? '-'} · {localizeService(p.plan)}</p>
                   <span style={{ fontSize: 11, fontWeight: 700, color: expired ? '#ff4d6d' : 'var(--accent-text)' }}>
                     {expired ? t('pkg.expired') : t('pkg.left', { n: p.planTotal - p.used })}
                   </span>

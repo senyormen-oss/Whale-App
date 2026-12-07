@@ -2,8 +2,8 @@
 // with a cache fallback so the app shell still loads offline. Cross-origin
 // requests (e.g. specialist images from Unsplash) are left untouched — this
 // keeps the cache small and avoids opaque-response quota surprises.
-const CACHE_NAME = 'whale-shell-v1'
-const APP_SHELL = ['/', '/manifest.json', '/icon.svg']
+const CACHE_NAME = 'whale-shell-v2'
+const APP_SHELL = ['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']
 
 self.addEventListener('install', event => {
   event.waitUntil(

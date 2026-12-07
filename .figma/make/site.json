@@ -1,5 +1,5 @@
 {
-  "title": "Whale — фотографы, видеографы, SMM и дизайнеры в Узбекистане",
+  "title": "Whale - фотографы, видеографы, SMM и дизайнеры в Узбекистане",
   "description": "Найдите и забронируйте проверенного фотографа, видеографа, SMM-специалиста, дизайнера или программиста в Ташкенте и по всему Узбекистану: портфолио, отзывы, цены и онлайн-запись.",
   "language": "ru",
   "robots": {
@@ -13,6 +13,6 @@
     "ignoreReducedMotion": false
   },
   "customScripts": {
-    "headEnd": "<link rel=\"manifest\" href=\"/manifest.json\"><meta name=\"theme-color\" content=\"#0ABAB5\"><meta name=\"color-scheme\" content=\"light dark\"><link rel=\"apple-touch-icon\" href=\"/icon.svg\"><script src=\"/theme-init.js\"></script><link rel=\"canonical\" href=\"https://whaleapp.uz/\"><meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"Whale\"><meta property=\"og:url\" content=\"https://whaleapp.uz/\"><meta property=\"og:locale\" content=\"ru_RU\">"
+    "headEnd": "<link rel=\"manifest\" href=\"/manifest.json\"><meta name=\"theme-color\" content=\"#0ABAB5\"><meta name=\"color-scheme\" content=\"light dark\"><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\"><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32.png\"><meta name=\"apple-mobile-web-app-capable\" content=\"yes\"><meta name=\"mobile-web-app-capable\" content=\"yes\"><meta name=\"apple-mobile-web-app-title\" content=\"Whale\"><script src=\"/theme-init.js\"></script><link rel=\"canonical\" href=\"https://whaleapp.uz/\"><meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"Whale\"><meta property=\"og:url\" content=\"https://whaleapp.uz/\"><meta property=\"og:locale\" content=\"ru_RU\">"
   }
 }
