@@ -354,7 +354,7 @@ export const ru: Record<Key, string> = {
   'adminCat.save': 'Сохранить',
   'adminCat.cancel': 'Отмена',
   'adminCat.hidden': 'скрыта',
-  'adminCat.listings': 'анкет: {n}',
+  'adminCat.listings': 'Анкет: {n}',
   'adminCat.up': 'Выше',
   'adminCat.down': 'Ниже',
   'adminCat.hide': 'Скрыть',

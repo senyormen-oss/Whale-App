@@ -177,7 +177,7 @@ export default function AdminCategories({ specialists }: { specialists: Speciali
                 {nameOf(c)}{!c.active ? ` · ${t('adminCat.hidden')}` : ''}
               </p>
               <p style={{ margin: 0, fontSize: 11.5, opacity: 0.6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                /{c.slug} · {t('adminCat.listings', { n: count })}
+                {t('adminCat.listings', { n: count })} · whaleapp.uz/{c.slug}
               </p>
             </button>
             <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>

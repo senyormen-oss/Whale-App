@@ -354,7 +354,7 @@ export const uz: Record<Key, string> = {
   'adminCat.save': 'Saqlash',
   'adminCat.cancel': 'Bekor qilish',
   'adminCat.hidden': 'yashirilgan',
-  'adminCat.listings': 'anketalar: {n}',
+  'adminCat.listings': 'Anketalar: {n}',
   'adminCat.up': 'Yuqoriga',
   'adminCat.down': 'Pastga',
   'adminCat.hide': 'Yashirish',

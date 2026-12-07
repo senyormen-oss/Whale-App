@@ -365,7 +365,7 @@ export const en = {
   'adminCat.save': 'Save',
   'adminCat.cancel': 'Cancel',
   'adminCat.hidden': 'hidden',
-  'adminCat.listings': 'listings: {n}',
+  'adminCat.listings': 'Listings: {n}',
   'adminCat.up': 'Move up',
   'adminCat.down': 'Move down',
   'adminCat.hide': 'Hide',
