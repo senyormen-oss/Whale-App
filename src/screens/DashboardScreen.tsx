@@ -88,7 +88,11 @@ export default function DashboardScreen({ onNavigate }: Props) {
     return { key, label: monthName(d.getMonth()).slice(0, 3), amount, current: i === 4 }
   })
   const maxSpend = Math.max(...spendByMonth.map(m => m.amount))
-  const totalSpent = sumUzs(orders)
+  // Cancelled orders were never paid, so they don't count as spending.
+  const totalSpent = sumUzs(orders.filter(o => o.status !== 'cancelled'))
+  const spentLabel = totalSpent >= 1_000_000
+    ? `${formatNumber(Math.round(totalSpent / 100_000) / 10)}M`
+    : formatNumber(totalSpent)
   const completedCount = orders.filter(o => o.status === 'completed').length
   const favoriteSpecialists = specialists.filter(s => favorites.includes(s.id))
 
@@ -156,7 +160,7 @@ export default function DashboardScreen({ onNavigate }: Props) {
           {/* Stats */}
           <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
             <StatCard icon={ClipboardList} label={t('dash.totalOrders')} value={String(orders.length)} accent />
-            <StatCard icon={Wallet} label={t('dash.totalSpent')} value={(totalSpent / 1_000_000).toFixed(2) + 'M'} sub={t('common.uzs')} />
+            <StatCard icon={Wallet} label={t('dash.totalSpent')} value={spentLabel} sub={t('common.uzs')} />
             <StatCard icon={CheckCircle2} label={t('dash.completed')} value={String(completedCount)} />
             <StatCard icon={Heart} label={t('dash.favorites')} value={String(favorites.length)} />
           </div>
