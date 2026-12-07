@@ -1,8 +1,9 @@
 {
-  "title": "Whale — Book Digital Specialists",
-  "description": "Connects businesses with verified digital specialists for booking, portfolio review, secure payments, and seamless communication to boost brand growth.",
+  "title": "Whale — фотографы, видеографы, SMM и дизайнеры в Узбекистане",
+  "description": "Найдите и забронируйте проверенного фотографа, видеографа, SMM-специалиста, дизайнера или программиста в Ташкенте и по всему Узбекистану: портфолио, отзывы, цены и онлайн-запись.",
+  "language": "ru",
   "robots": {
-    "index": false
+    "index": true
   },
   "icons": {
     "icon": "/icon.svg"
@@ -12,6 +13,6 @@
     "ignoreReducedMotion": false
   },
   "customScripts": {
-    "headEnd": "<link rel=\"manifest\" href=\"/manifest.json\"><meta name=\"theme-color\" content=\"#0ABAB5\"><meta name=\"color-scheme\" content=\"light dark\"><link rel=\"apple-touch-icon\" href=\"/icon.svg\"><script src=\"/theme-init.js\"></script>"
+    "headEnd": "<link rel=\"manifest\" href=\"/manifest.json\"><meta name=\"theme-color\" content=\"#0ABAB5\"><meta name=\"color-scheme\" content=\"light dark\"><link rel=\"apple-touch-icon\" href=\"/icon.svg\"><script src=\"/theme-init.js\"></script><link rel=\"canonical\" href=\"https://whaleapp.uz/\"><meta property=\"og:type\" content=\"website\"><meta property=\"og:site_name\" content=\"Whale\"><meta property=\"og:url\" content=\"https://whaleapp.uz/\"><meta property=\"og:locale\" content=\"ru_RU\">"
   }
 }

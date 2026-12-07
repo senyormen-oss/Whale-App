@@ -6,6 +6,7 @@ import { useAuth } from '../auth'
 import { useSpecialists } from '../specialistsData'
 import { useI18n, formatNumber } from '../i18n'
 import UserAvatar from '../UserAvatar'
+import { useAuthGate } from '../authGate'
 import { useNotifications, describeNotification, type AppNotification } from '../notifications'
 import { CATEGORY_ICONS, LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
 
@@ -43,6 +44,7 @@ export default function HomeScreen({ onNavigate }: Props) {
   const { conversations, notificationsEnabled, markConversationRead } = useAppStore()
   const { catalog: specialists } = useSpecialists()
   const { user } = useAuth()
+  const { requireAuth } = useAuthGate()
   const firstName = ((user?.user_metadata?.full_name as string) || '').trim().split(' ')[0] || t('home.there')
 
   useEffect(() => {
@@ -194,7 +196,15 @@ export default function HomeScreen({ onNavigate }: Props) {
               </div>
             )}
 
-            <UserAvatar size={44} />
+            {user ? <UserAvatar size={44} /> : (
+              <button
+                onClick={() => requireAuth()}
+                className="tiffany-glow"
+                style={{ height: 44, padding: '0 18px', borderRadius: 22, border: 'none', background: '#0ABAB5', color: '#080808', fontWeight: 800, fontSize: 14, fontFamily: 'Outfit, Onest, sans-serif' }}
+              >
+                {t('auth.signIn')}
+              </button>
+            )}
           </div>
         </div>
 

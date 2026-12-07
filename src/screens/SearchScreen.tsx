@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { CATEGORIES, categoryLabel } from '../data'
 import type { Screen, CategoryKey } from '../types'
 import { useSpecialists } from '../specialistsData'
@@ -9,6 +9,7 @@ interface Props {
   initialCategory?: CategoryKey
   initialQuery?: string
   onNavigate: (screen: Screen) => void
+  onCategoryChange?: (category: CategoryKey | null) => void
 }
 
 function StarRating({ rating }: { rating: number }) {
@@ -20,10 +21,17 @@ function StarRating({ rating }: { rating: number }) {
   )
 }
 
-export default function SearchScreen({ initialCategory, initialQuery, onNavigate }: Props) {
+export default function SearchScreen({ initialCategory, initialQuery, onNavigate, onCategoryChange }: Props) {
   const { t, lang } = useI18n()
   const [query, setQuery] = useState(initialQuery ?? '')
   const [activeCategory, setActiveCategory] = useState<CategoryKey | null>(initialCategory ?? null)
+  // Keep the address in step with the chosen category ("/fotograf"), so it can be shared and indexed.
+  const firstRun = useRef(true)
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return }
+    onCategoryChange?.(activeCategory)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCategory])
   const [sortBy, setSortBy] = useState<'rating' | 'price_low' | 'price_high' | 'projects'>('rating')
   const [showFilters, setShowFilters] = useState(false)
   const { catalog: specialists } = useSpecialists()

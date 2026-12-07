@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/specialist/:id", "destination": "/api/page?kind=specialist&id=:id" },
+    { "source": "/:slug(videograf|mobilograf|smm|targetolog|kontent-meyker|bloger|fotograf|programmist|veb-razrabotchik|dizayner|model|marketolog|lichnyy-brend)", "destination": "/api/page?kind=category&slug=:slug" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

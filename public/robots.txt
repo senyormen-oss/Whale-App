@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /bookings
+Disallow: /chats
+Disallow: /profile
+Disallow: /search
+Disallow: /specialist/*/book
+Disallow: /api/
+
+Sitemap: https://whaleapp.uz/sitemap.xml

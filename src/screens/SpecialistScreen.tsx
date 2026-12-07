@@ -7,6 +7,7 @@ import { useSpecialists } from '../specialistsData'
 import { fetchReviews } from '../lib/queries'
 import { useI18n, formatDate } from '../i18n'
 import { useAuth } from '../auth'
+import { useAuthGate } from '../authGate'
 import ReportModal from './ReportModal'
 import { VideosBlock, CertificatesBlock, LinksBlock } from './ProfileExtrasView'
 import PriceListView from './PriceListView'
@@ -30,6 +31,7 @@ export default function SpecialistScreen({ specialistId, onNavigate, onBack }: P
   const [copied, setCopied] = useState(false)
   const [reporting, setReporting] = useState(false)
   const { user } = useAuth()
+  const { requireAuth } = useAuthGate()
   const [reviews, setReviews] = useState<Review[]>([])
   const [services, setServices] = useState<ListingService[] | null>(null)
   const liked = favorites.includes(specialistId)
@@ -115,7 +117,7 @@ export default function SpecialistScreen({ specialistId, onNavigate, onBack }: P
           </button>
           <div style={{ display: 'flex', gap: 10 }}>
             <button
-              onClick={() => toggleFavorite(specialistId)}
+              onClick={() => requireAuth() && toggleFavorite(specialistId)}
               style={{
                 background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(var(--fg-rgb),0.15)',
@@ -152,7 +154,7 @@ export default function SpecialistScreen({ specialistId, onNavigate, onBack }: P
             </div>
             {sp.ownerId !== user?.id && (
               <button
-                onClick={() => setReporting(true)}
+                onClick={() => requireAuth() && setReporting(true)}
                 aria-label={t('report.button')}
                 title={t('report.button')}
                 style={{
@@ -435,6 +437,7 @@ export default function SpecialistScreen({ specialistId, onNavigate, onBack }: P
         <div style={{ display: 'flex', gap: 12 }}>
           <button
             onClick={async () => {
+              if (!requireAuth()) return
               const conversationId = await startConversation(specialistId)
               if (conversationId) onNavigate({ name: 'chat', conversationId })
             }}

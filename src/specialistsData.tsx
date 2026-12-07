@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Specialist } from './types'
 import { fetchSpecialists } from './lib/queries'
+import { useAuth } from './auth'
 
 interface SpecialistsState {
   /** Everything this user may read (own pending listings included): used to resolve orders and chats. */
@@ -19,6 +20,7 @@ export function SpecialistsProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadTick, setReloadTick] = useState(0)
+  const userId = useAuth().user?.id
 
   useEffect(() => {
     let cancelled = false
@@ -41,7 +43,8 @@ export function SpecialistsProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [reloadTick])
+    // Reload on sign-in/out: a signed-in owner also sees their own unpublished listings.
+  }, [reloadTick, userId])
 
   return (
     <SpecialistsContext.Provider
