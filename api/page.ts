@@ -130,7 +130,10 @@ export default async function handler(req: Request): Promise<Response> {
     const body = `<h1>${esc(cat.ru)} в Узбекистане</h1><ul>`
       + rows.map(r => `<li><a href="/specialist/${esc(r.id)}">${esc(r.name)}, ${esc(r.city)}</a></li>`).join('')
       + '</ul>'
-    return new Response(render(shell, { title, description, path: `/${slug}`, body }), { headers })
+    let html = render(shell, { title, description, path: `/${slug}`, body })
+    // An empty category has nothing for search engines yet.
+    if (rows.length === 0) html = html.replace('</head>', '  <meta name="robots" content="noindex">\n  </head>')
+    return new Response(html, { headers })
   }
 
   return new Response(shell, { headers })
