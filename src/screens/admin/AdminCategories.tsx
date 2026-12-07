@@ -59,12 +59,12 @@ function Editor({ initial, isNew, onClose }: { initial: CategoryInput; isNew: bo
     <form onSubmit={save} className="glass pop-in" style={{ borderRadius: 16, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{isNew ? t('adminCat.new') : t('adminCat.edit')}</p>
       {(['ru', 'uz', 'en'] as const).map(lang => (
-        <div key={lang}>
+        <label key={lang} style={{ display: 'block' }}>
           <span style={label}>{t(`adminCat.name.${lang}`)}</span>
           <input style={input} value={c.names[lang]} maxLength={40} onChange={e => setName(lang, e.target.value)} />
-        </div>
+        </label>
       ))}
-      <div>
+      <label style={{ display: 'block' }}>
         <span style={label}>{t('adminCat.slug')}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <span style={{ fontSize: 13, opacity: 0.6 }}>whaleapp.uz/</span>
@@ -76,7 +76,7 @@ function Editor({ initial, isNew, onClose }: { initial: CategoryInput; isNew: bo
           />
         </div>
         {!isNew && <p style={{ margin: '4px 0 0', fontSize: 11.5, opacity: 0.6 }}>{t('adminCat.slugWarn')}</p>}
-      </div>
+      </label>
       <div>
         <span style={label}>{t('adminCat.icon')}</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>

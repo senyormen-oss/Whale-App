@@ -8,9 +8,12 @@ import type { Billing, Currency, Specialist } from '../types'
 // only users listed in public.admins get any data or can change anything.
 
 export async function fetchIsAdmin(userId: string): Promise<boolean> {
-  const { data, error } = await supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle()
-  if (error) return false
-  return !!data
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, error } = await supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle()
+    if (!error) return !!data
+    await new Promise(r => setTimeout(r, 1000 * (attempt + 1)))
+  }
+  return false
 }
 
 export interface PackageInfo {
