@@ -22,7 +22,7 @@ const HOOK_SECRET = Deno.env.get('WHALE_HOOK_SECRET') ?? ''
 const TEAM_CHAT = Deno.env.get('TELEGRAM_TEAM_CHAT_ID') ?? ''
 const SB_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-const SITE = 'https://whale-pwa.vercel.app'
+const SITE = 'https://whaleapp.uz'
 
 const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
