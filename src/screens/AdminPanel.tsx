@@ -12,8 +12,9 @@ import AdminUsers from './admin/AdminUsers'
 import AdminReports from './admin/AdminReports'
 import AdminReviews from './admin/AdminReviews'
 import AdminStats from './admin/AdminStats'
+import AdminCategories from './admin/AdminCategories'
 
-type Tab = 'requests' | 'specialists' | 'clients' | 'users' | 'reports' | 'reviews' | 'stats' | 'team'
+type Tab = 'requests' | 'specialists' | 'categories' | 'clients' | 'users' | 'reports' | 'reviews' | 'stats' | 'team'
 
 /** Back-office (CRM) for the Whale team. All data access is enforced by the database, not by this screen. */
 export default function AdminPanel() {
@@ -40,6 +41,7 @@ export default function AdminPanel() {
   const tabs: { value: Tab; label: string; badge?: number }[] = [
     { value: 'requests', label: t('admin.requests'), badge: pending },
     { value: 'specialists', label: t('admin.specialists'), badge: unapproved },
+    { value: 'categories', label: t('adminCat.title') },
     { value: 'clients', label: t('admin.clients') },
     { value: 'users', label: t('adminUsers.title') },
     { value: 'reports', label: t('adminReports.title'), badge: newReports },
@@ -76,6 +78,7 @@ export default function AdminPanel() {
 
       {tab === 'requests' && <AdminRequests requests={requests} onChanged={load} />}
       {tab === 'specialists' && <AdminSpecialists specialists={specialists} onChanged={load} />}
+      {tab === 'categories' && <AdminCategories specialists={specialists} />}
       {tab === 'clients' && <AdminClients requests={requests} />}
       {tab === 'users' && <AdminUsers />}
       {tab === 'reports' && <AdminReports onOpenListing={() => setTab('specialists')} onChanged={load} />}

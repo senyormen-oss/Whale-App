@@ -11,7 +11,11 @@ import { ConfirmProvider } from './confirm'
 import { SpecialistsProvider } from './specialistsData'
 import { AppStoreProvider } from './store'
 import { NotificationsProvider } from './notifications'
+import { loadCategories } from './lib/categories'
 import './index.css'
+
+// Admin-managed categories: the cached list renders at once, the fresh one follows.
+void loadCategories()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

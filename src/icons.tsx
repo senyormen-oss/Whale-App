@@ -9,25 +9,9 @@ import {
   MessageSquareText, Circle, X, LogOut, Trash2, Bookmark, SlidersHorizontal, SearchX,
   Megaphone, Crown, Mail, Loader2, AlertCircle, Eye, EyeOff, WifiOff, Sun, Moon, Monitor, Check, ChevronDown, ChevronUp, Flag, Receipt, Play, ExternalLink, Send,
 } from 'lucide-react'
-import type { CategoryKey, Level } from './types'
+import type { Level } from './types'
 
 export type IconType = ComponentType<{ size?: number; color?: string; strokeWidth?: number; className?: string; style?: CSSProperties; fill?: string }>
-
-export const CATEGORY_ICONS: Record<CategoryKey, IconType> = {
-  video: Video,
-  mobile: Smartphone,
-  smm: BarChart3,
-  target: Target,
-  content: PenSquare,
-  blogger: Newspaper,
-  photo: Camera,
-  prog: Code2,
-  web: Globe,
-  design: Palette,
-  model: Shirt,
-  marketer: Megaphone,
-  brand: Crown,
-}
 
 export const LEVEL_ICONS: Record<Level, { icon: IconType; color: string }> = {
   bronze: { icon: Medal, color: '#CD7F32' },

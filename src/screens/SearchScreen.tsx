@@ -1,9 +1,10 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { CATEGORIES, categoryLabel } from '../data'
+import { categoryLabel } from '../data'
+import { useCategories, categoryIcon } from '../lib/categories'
 import type { Screen, CategoryKey } from '../types'
 import { useSpecialists } from '../specialistsData'
 import { useI18n, formatNumber } from '../i18n'
-import { CATEGORY_ICONS, Search, BadgeCheck, Star, SlidersHorizontal, SearchX, MapPin, Sparkles } from '../icons'
+import { Search, BadgeCheck, Star, SlidersHorizontal, SearchX, MapPin, Sparkles } from '../icons'
 
 const CYR: Record<string, string> = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 's', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'k', ғ: 'g', ҳ: 'h',
@@ -37,6 +38,7 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 export default function SearchScreen({ initialCategory, initialQuery, onNavigate, onCategoryChange }: Props) {
+  const CATEGORIES = useCategories().filter(c => c.active)
   const { t, lang } = useI18n()
   const [query, setQuery] = useState(initialQuery ?? '')
   const [activeCategory, setActiveCategory] = useState<CategoryKey | null>(initialCategory ?? null)
@@ -148,7 +150,7 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
           {t('search.all')}
         </button>
         {CATEGORIES.map(cat => {
-          const Icon = CATEGORY_ICONS[cat.key]
+          const Icon = categoryIcon(cat.key)
           const active = activeCategory === cat.key
           return (
             <button

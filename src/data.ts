@@ -1,26 +1,11 @@
 import { t, formatNumber } from './i18n'
 import type { Key } from './locales/en'
+import { categoryName } from './lib/categories'
 import type { Billing, Currency, ListingService } from './types'
 
-// `label` is the canonical (English) value stored in the database; use categoryLabel() for display.
-export const CATEGORIES = [
-  { key: 'video',   label: 'Videographer',    color: '#E64D4D' },
-  { key: 'mobile',  label: 'Mobilographer',   color: '#E6844D' },
-  { key: 'smm',     label: 'SMM',             color: '#E6C94D' },
-  { key: 'target',  label: 'Targeting',       color: '#4DE6A0' },
-  { key: 'content', label: 'Content Creator', color: '#4DB5E6' },
-  { key: 'blogger', label: 'Blogger',         color: '#844DE6' },
-  { key: 'photo',   label: 'Photographer',    color: '#E64DA8' },
-  { key: 'prog',    label: 'Programmer',      color: '#4D84E6' },
-  { key: 'web',     label: 'Web Developer',   color: '#0ABAB5' },
-  { key: 'design',  label: 'Designer',        color: '#C94DE6' },
-  { key: 'model',   label: 'Model',           color: '#E6A44D' },
-  { key: 'marketer', label: 'Marketer',       color: '#F0647D' },
-  { key: 'brand',   label: 'Personal Brand',  color: '#7C8CFF' },
-] as const
-
+// Categories live in the database (admin-managed); see lib/categories.ts.
 export function categoryLabel(key: string): string {
-  return t(`cat.${key}` as Key)
+  return categoryName(key)
 }
 
 // Booking packages. Prices are derived from the specialist's own per-session

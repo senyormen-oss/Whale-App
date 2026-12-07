@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CATEGORIES, categoryLabel } from '../data'
+import { categoryLabel } from '../data'
+import { useCategories, categoryIcon } from '../lib/categories'
 import type { Screen } from '../types'
 import { useAppStore } from '../store'
 import { useAuth } from '../auth'
@@ -9,7 +10,7 @@ import UserAvatar from '../UserAvatar'
 import { useAuthGate } from '../authGate'
 import { pathFor } from '../lib/routes'
 import { useNotifications, describeNotification, type AppNotification } from '../notifications'
-import { CATEGORY_ICONS, LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
+import { LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
 
 function greetingKey() {
   const h = new Date().getHours()
@@ -39,6 +40,7 @@ function LevelBadge({ level }: { level: string }) {
 }
 
 export default function HomeScreen({ onNavigate }: Props) {
+  const CATEGORIES = useCategories().filter(c => c.active)
   const { t } = useI18n()
   const [searchValue, setSearchValue] = useState('')
   const [showNotifications, setShowNotifications] = useState(false)
@@ -293,11 +295,11 @@ export default function HomeScreen({ onNavigate }: Props) {
         </div>
         <div className="hide-scrollbar" style={{ display: 'flex', gap: 10, overflowX: 'auto', padding: '0 20px' }}>
           {CATEGORIES.map(cat => {
-            const Icon = CATEGORY_ICONS[cat.key]
+            const Icon = categoryIcon(cat.key)
             return (
               <button
                 key={cat.key}
-                onClick={() => onNavigate({ name: 'search', category: cat.key as any })}
+                onClick={() => onNavigate({ name: 'search', category: cat.key })}
                 style={{
                   flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center',
                   gap: 8, padding: '14px 18px', borderRadius: 16,

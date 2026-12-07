@@ -1,28 +1,9 @@
-import type { CategoryKey, Screen, TabName } from '../types'
+import type { Screen, TabName } from '../types'
+import { slugForCategory, categoryForSlug } from './categories'
 
 /** The public address of the site: used for canonical links and the sitemap. */
 export const SITE_URL = 'https://whaleapp.uz'
 
-/** Readable addresses for categories, so search engines and people see "/fotograf", not "/c/photo". */
-export const CATEGORY_SLUGS: Record<CategoryKey, string> = {
-  video: 'videograf',
-  mobile: 'mobilograf',
-  smm: 'smm',
-  target: 'targetolog',
-  content: 'kontent-meyker',
-  blogger: 'bloger',
-  photo: 'fotograf',
-  prog: 'programmist',
-  web: 'veb-razrabotchik',
-  design: 'dizayner',
-  model: 'model',
-  marketer: 'marketolog',
-  brand: 'lichnyy-brend',
-}
-
-const SLUG_TO_CATEGORY = Object.fromEntries(
-  Object.entries(CATEGORY_SLUGS).map(([key, slug]) => [slug, key as CategoryKey]),
-) as Record<string, CategoryKey>
 
 /** Screens that need an account: guests are asked to sign in before opening them. */
 export function isPrivate(screen: Screen): boolean {
@@ -45,7 +26,10 @@ export function pathFor(screen: Screen): string {
   switch (screen.name) {
     case 'home': return '/'
     case 'search':
-      if (screen.category && !screen.query) return `/${CATEGORY_SLUGS[screen.category]}`
+      if (screen.category && !screen.query) {
+        const slug = slugForCategory(screen.category)
+        return slug ? `/${slug}` : `/search?category=${encodeURIComponent(screen.category)}`
+      }
       return screen.query ? `/search?q=${encodeURIComponent(screen.query)}` : '/search'
     case 'specialist': return `/specialist/${encodeURIComponent(screen.id)}`
     case 'booking': return `/specialist/${encodeURIComponent(screen.specialistId)}/book`
@@ -73,10 +57,13 @@ export function screensFromLocation(loc: { pathname: string; search: string; has
       : [{ name: 'home' }, specialist]
   }
   if (first === 'search') {
-    const q = new URLSearchParams(loc.search).get('q')?.trim()
-    return [{ name: 'search', query: q || undefined }]
+    const params = new URLSearchParams(loc.search)
+    const q = params.get('q')?.trim()
+    const category = params.get('category')?.trim()
+    return [{ name: 'search', query: q || undefined, category: category || undefined }]
   }
-  if (SLUG_TO_CATEGORY[first]) return [{ name: 'search', category: SLUG_TO_CATEGORY[first] }]
+  const categoryKey = categoryForSlug(first)
+  if (categoryKey) return [{ name: 'search', category: categoryKey }]
   if (first === 'bookings') return [{ name: 'bookings' }]
   if (first === 'chats') return [{ name: 'chats' }]
   if (first === 'profile') return [{ name: 'dashboard' }]

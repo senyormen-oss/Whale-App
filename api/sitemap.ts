@@ -4,29 +4,40 @@ export const config = { runtime: 'edge' }
 
 const SITE = 'https://whaleapp.uz'
 
-const SLUG_BY_KEY: Record<string, string> = {
+// Built-in addresses: used only if the categories table can't be read.
+const FALLBACK: Record<string, string> = {
   video: 'videograf', mobile: 'mobilograf', smm: 'smm', target: 'targetolog', content: 'kontent-meyker',
   blogger: 'bloger', photo: 'fotograf', prog: 'programmist', web: 'veb-razrabotchik', design: 'dizayner',
   model: 'model', marketer: 'marketolog', brand: 'lichnyy-brend',
 }
 
+async function get<T>(base: string, key: string, path: string): Promise<T[]> {
+  try {
+    const res = await fetch(`${base}/rest/v1/${path}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(4000),
+    })
+    return res.ok ? ((await res.json()) as T[]) : []
+  } catch {
+    return []
+  }
+}
+
 export default async function handler(): Promise<Response> {
   const base = process.env.VITE_SUPABASE_URL
   const key = process.env.VITE_SUPABASE_ANON_KEY
-  let rows: { id: string; category_key: string }[] = []
-  if (base && key) {
-    try {
-      const res = await fetch(`${base}/rest/v1/specialists?select=id,category_key&approved=eq.true&published=eq.true&limit=5000`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
-        signal: AbortSignal.timeout(4000),
-      })
-      if (res.ok) rows = await res.json()
-    } catch {
-      // An empty sitemap (home page only) is better than an error page.
-    }
-  }
+  // An empty sitemap (home page only) is better than an error page.
+  const [rows, cats] = base && key
+    ? await Promise.all([
+      get<{ id: string; category_key: string }>(base, key, 'specialists?select=id,category_key&approved=eq.true&published=eq.true&limit=5000'),
+      get<{ key: string; slug: string; active: boolean }>(base, key, 'categories?select=key,slug,active'),
+    ])
+    : [[], []]
+  const slugByKey: Record<string, string> = cats.length
+    ? Object.fromEntries(cats.filter(c => c.active).map(c => [c.key, c.slug]))
+    : FALLBACK
 
-  const categories = [...new Set(rows.map(r => SLUG_BY_KEY[r.category_key]).filter(Boolean))]
+  const categories = [...new Set(rows.map(r => slugByKey[r.category_key]).filter(Boolean))]
   const urls = [
     `${SITE}/`,
     ...categories.map(slug => `${SITE}/${slug}`),

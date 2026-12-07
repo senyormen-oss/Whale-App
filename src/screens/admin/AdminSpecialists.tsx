@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Specialist, CategoryKey } from '../../types'
-import { CATEGORIES, categoryLabel } from '../../data'
+import { categoryLabel } from '../../data'
+import { useCategories } from '../../lib/categories'
 import { useAuth } from '../../auth'
 import { useToast } from '../../toast'
 import { useI18n, formatNumber } from '../../i18n'
@@ -27,6 +28,7 @@ const input = {
 const label = { display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 5, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' } as const
 
 function Editor({ existing, onClose, onSaved }: { existing?: Specialist; onClose: () => void; onSaved: () => void }) {
+  const CATEGORIES = useCategories()
   const { t } = useI18n()
   const { user } = useAuth()
   const { notify } = useToast()
@@ -105,7 +107,7 @@ function Editor({ existing, onClose, onSaved }: { existing?: Specialist; onClose
       await adminUpsertSpecialist({
         id: existing?.id,
         name: name.trim(),
-        category: category.label,
+        category: category.names.en,
         category_key: category.key,
         city: city.trim(),
         age: ageNum,

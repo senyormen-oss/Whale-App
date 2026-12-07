@@ -1,9 +1,7 @@
 export type ModerationStatus = 'pending' | 'approved' | 'rejected' | 'needs_changes'
 export type Level = 'bronze' | 'silver' | 'gold' | 'platinum'
-export type CategoryKey =
-  | 'video' | 'mobile' | 'smm' | 'target' | 'content'
-  | 'blogger' | 'photo' | 'prog' | 'web' | 'design' | 'model'
-  | 'marketer' | 'brand'
+/** A category's key, e.g. 'photo'. The list itself is managed by admins. */
+export type CategoryKey = string
 
 export interface Specialist {
   id: string

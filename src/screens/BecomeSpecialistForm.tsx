@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CATEGORIES, categoryLabel } from '../data'
+import { categoryLabel } from '../data'
+import { useCategories } from '../lib/categories'
 import { useI18n } from '../i18n'
 import { Select } from '../Controls'
 import { useAuth } from '../auth'
@@ -25,12 +26,13 @@ const inputStyle: React.CSSProperties = {
 const labelStyle: React.CSSProperties = { display: 'block', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))', marginBottom: 6, fontWeight: 600 }
 
 export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onCancel }: Props) {
+  const CATEGORIES = useCategories().filter(c => c.active || c.key === existing?.categoryKey)
   const { t } = useI18n()
   const { user } = useAuth()
   const { notify } = useToast()
   const editing = !!existing
   const [name, setName] = useState(existing?.name ?? ((user?.user_metadata?.full_name as string) || ''))
-  const [categoryKey, setCategoryKey] = useState<CategoryKey>(existing?.categoryKey ?? CATEGORIES[0].key)
+  const [categoryKey, setCategoryKey] = useState<CategoryKey>(existing?.categoryKey ?? CATEGORIES[0]?.key ?? 'photo')
   const [city, setCity] = useState(existing?.city ?? '')
   const [age, setAge] = useState(existing ? String(existing.age) : '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
@@ -69,7 +71,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
     const category = CATEGORIES.find(c => c.key === categoryKey)!
     const fields = {
       name: name.trim(),
-      category: category.label,
+      category: category.names.en,
       categoryKey: category.key,
       city: city.trim(),
       age: ageNum,

@@ -5,22 +5,28 @@ export const config = { runtime: 'edge' }
 
 const SITE = 'https://whaleapp.uz'
 
-const CATEGORY_BY_SLUG: Record<string, { key: string; ru: string }> = {
-  videograf: { key: 'video', ru: 'Видеограф' },
-  mobilograf: { key: 'mobile', ru: 'Мобилограф' },
-  smm: { key: 'smm', ru: 'SMM-специалист' },
-  targetolog: { key: 'target', ru: 'Таргетолог' },
-  'kontent-meyker': { key: 'content', ru: 'Контент-мейкер' },
-  bloger: { key: 'blogger', ru: 'Блогер' },
-  fotograf: { key: 'photo', ru: 'Фотограф' },
-  programmist: { key: 'prog', ru: 'Программист' },
-  'veb-razrabotchik': { key: 'web', ru: 'Веб-разработчик' },
-  dizayner: { key: 'design', ru: 'Дизайнер' },
-  model: { key: 'model', ru: 'Модель' },
-  marketolog: { key: 'marketer', ru: 'Маркетолог' },
-  'lichnyy-brend': { key: 'brand', ru: 'Личный бренд' },
+// Built-in categories: used only if the categories table can't be read.
+const FALLBACK: Category[] = [
+  ['video', 'videograf', 'Видеограф'], ['mobile', 'mobilograf', 'Мобилограф'], ['smm', 'smm', 'SMM'],
+  ['target', 'targetolog', 'Таргетолог'], ['content', 'kontent-meyker', 'Контент-мейкер'], ['blogger', 'bloger', 'Блогер'],
+  ['photo', 'fotograf', 'Фотограф'], ['prog', 'programmist', 'Программист'], ['web', 'veb-razrabotchik', 'Веб-разработчик'],
+  ['design', 'dizayner', 'Дизайнер'], ['model', 'model', 'Модель'], ['marketer', 'marketolog', 'Маркетолог'],
+  ['brand', 'lichnyy-brend', 'Личный бренд'],
+].map(([key, slug, name_ru]) => ({ key, slug, name_ru, active: true }))
+
+type Category = { key: string; slug: string; name_ru: string; active: boolean }
+
+/** Categories as admins manage them in the database. */
+async function loadCategories(): Promise<Category[]> {
+  const rows = await query<Category>('categories?select=key,slug,name_ru,active')
+  return rows.length ? rows : FALLBACK
 }
-const SLUG_BY_KEY = Object.fromEntries(Object.entries(CATEGORY_BY_SLUG).map(([slug, c]) => [c.key, slug]))
+
+/** "SMM" alone reads oddly in a title; everything else is used as the admin wrote it. */
+function seoName(c: Category | undefined): string {
+  if (!c) return 'Специалист'
+  return c.name_ru === 'SMM' ? 'SMM-специалист' : c.name_ru
+}
 
 type Row = { id: string; name: string; category_key: string; city: string; bio: string | null; avatar: string | null; cover: string | null }
 
@@ -33,7 +39,7 @@ function clip(text: string, max = 160): string {
   return flat.length > max ? flat.slice(0, max - 1).trimEnd() + '…' : flat
 }
 
-async function query(path: string): Promise<Row[]> {
+async function query<T = Row>(path: string): Promise<T[]> {
   const url = process.env.VITE_SUPABASE_URL
   const key = process.env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) return []
@@ -42,7 +48,7 @@ async function query(path: string): Promise<Row[]> {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(3000),
     })
-    return res.ok ? ((await res.json()) as Row[]) : []
+    return res.ok ? ((await res.json()) as T[]) : []
   } catch {
     return []
   }
@@ -92,8 +98,9 @@ export default async function handler(req: Request): Promise<Response> {
       const html = shell.replace('</head>', '  <meta name="robots" content="noindex">\n  </head>')
       return new Response(html, { status: 404, headers })
     }
-    const slug = SLUG_BY_KEY[sp.category_key]
-    const category = CATEGORY_BY_SLUG[slug]?.ru ?? 'Специалист'
+    const cat = (await loadCategories()).find(c => c.key === sp.category_key)
+    const slug = cat?.active ? cat.slug : undefined
+    const category = seoName(cat)
     const path = `/specialist/${sp.id}`
     const title = `${sp.name} - ${category}, ${sp.city} | Whale`
     const description = clip(`${category} ${sp.name}, ${sp.city}. ${sp.bio ? sp.bio.trim().replace(/\.?$/, '. ') : ''}Портфолио, отзывы, цены и онлайн-бронирование в Whale.`)
@@ -124,12 +131,16 @@ export default async function handler(req: Request): Promise<Response> {
 
   if (kind === 'category') {
     const slug = url.searchParams.get('slug') ?? ''
-    const cat = CATEGORY_BY_SLUG[slug]
-    if (!cat) return new Response(shell, { status: 404, headers })
-    const rows = await query(`specialists?category_key=eq.${cat.key}&${COLUMNS}&order=rating.desc&limit=100`)
-    const title = `${cat.ru} в Узбекистане - цены, портфолио и отзывы | Whale`
-    const description = `${cat.ru} в Ташкенте и по Узбекистану: проверенные специалисты, портфолио, рейтинг и цены. Сравните и забронируйте онлайн в Whale.`
-    const body = `<h1>${esc(cat.ru)} в Узбекистане</h1><ul>`
+    const cat = (await loadCategories()).find(c => c.slug === slug && c.active)
+    if (!cat) {
+      const html = shell.replace('</head>', '  <meta name="robots" content="noindex">\n  </head>')
+      return new Response(html, { status: 404, headers })
+    }
+    const name = seoName(cat)
+    const rows = await query(`specialists?category_key=eq.${encodeURIComponent(cat.key)}&${COLUMNS}&order=rating.desc&limit=100`)
+    const title = `${name} в Узбекистане - цены, портфолио и отзывы | Whale`
+    const description = `${name} в Ташкенте и по Узбекистану: проверенные специалисты, портфолио, рейтинг и цены. Сравните и забронируйте онлайн в Whale.`
+    const body = `<h1>${esc(name)} в Узбекистане</h1><ul>`
       + rows.map(r => `<li><a href="/specialist/${esc(r.id)}">${esc(r.name)}, ${esc(r.city)}</a></li>`).join('')
       + '</ul>'
     let html = render(shell, { title, description, path: `/${slug}`, body })
