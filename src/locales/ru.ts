@@ -129,6 +129,8 @@ export const ru: Record<Key, string> = {
   'search.empty': 'Специалисты не найдены. Попробуйте изменить запрос.',
 
   'spec.notFound': 'Специалист не найден',
+  'spec.notFoundHint': 'Возможно, анкета снята с публикации или ссылка неверная.',
+  'spec.notFoundAction': 'Смотреть специалистов',
   'spec.shareTitle': '{name} в Whale',
   'spec.shareText': 'Посмотрите профиль {name} в Whale',
   'spec.linkCopied': 'Ссылка скопирована',

@@ -135,6 +135,8 @@ export const en = {
 
   // specialist profile
   'spec.notFound': 'Specialist not found',
+  'spec.notFoundHint': 'The listing may have been unpublished or the link is wrong.',
+  'spec.notFoundAction': 'Browse specialists',
   'spec.shareTitle': '{name} on Whale',
   'spec.shareText': 'Check out {name} on Whale',
   'spec.linkCopied': 'Link copied',

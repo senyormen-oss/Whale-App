@@ -24,7 +24,7 @@ type Tab = 'portfolio' | 'about' | 'reviews'
 
 export default function SpecialistScreen({ specialistId, onNavigate, onBack }: Props) {
   const { t } = useI18n()
-  const { specialists } = useSpecialists()
+  const { specialists, loading } = useSpecialists()
   const sp = specialists.find(s => s.id === specialistId)
   const { favorites, toggleFavorite, startConversation } = useAppStore()
   const [tab, setTab] = useState<Tab>('portfolio')
@@ -75,8 +75,20 @@ export default function SpecialistScreen({ specialistId, onNavigate, onBack }: P
   }
 
   if (!sp) return (
-    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink)' }}>
-      {t('spec.notFound')}
+    <div style={{ minHeight: '70vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center', color: 'var(--ink)' }}>
+      {loading ? null : (
+        <>
+          <p style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{t('spec.notFound')}</p>
+          <p style={{ margin: 0, fontSize: 14, color: 'rgba(var(--fg-rgb), 0.6)' }}>{t('spec.notFoundHint')}</p>
+          <button
+            type="button"
+            onClick={() => onNavigate({ name: 'search' })}
+            style={{ border: 'none', borderRadius: 999, padding: '12px 22px', background: '#0ABAB5', color: '#080808', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}
+          >
+            {t('spec.notFoundAction')}
+          </button>
+        </>
+      )}
     </div>
   )
 

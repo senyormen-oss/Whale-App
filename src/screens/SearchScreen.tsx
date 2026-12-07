@@ -5,6 +5,21 @@ import { useSpecialists } from '../specialistsData'
 import { useI18n, formatNumber } from '../i18n'
 import { CATEGORY_ICONS, Search, BadgeCheck, Star, SlidersHorizontal, SearchX, MapPin, Sparkles } from '../icons'
 
+const CYR: Record<string, string> = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 's', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'k', ғ: 'g', ҳ: 'h',
+}
+
+function normalizeSearch(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[а-яёўқғҳ]/g, ch => CYR[ch] ?? ch)
+    .replace(/[`'’ʻʼ‘]/g, '')
+    .replace(/q/g, 'k')
+    .replace(/x/g, 'h')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
 interface Props {
   initialCategory?: CategoryKey
   initialQuery?: string
@@ -40,13 +55,13 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
     let list = [...specialists]
     if (activeCategory) list = list.filter(s => s.categoryKey === activeCategory)
     if (query.trim()) {
-      const q = query.toLowerCase()
-      list = list.filter(s =>
-        s.name.toLowerCase().includes(q) ||
-        s.category.toLowerCase().includes(q) ||
-        categoryLabel(s.categoryKey).toLowerCase().includes(q) ||
-        s.tags.some(tag => tag.toLowerCase().includes(q))
-      )
+      // Compare in one Latin spelling so "Самарканд", "Samarqand" and
+      // "Samarkand" all match each other.
+      const words = normalizeSearch(query).split(' ').filter(Boolean)
+      list = list.filter(s => {
+        const haystack = normalizeSearch([s.name, s.category, categoryLabel(s.categoryKey), s.city, s.bio, ...s.tags].join(' '))
+        return words.every(w => haystack.includes(w))
+      })
     }
     switch (sortBy) {
       case 'rating':     return list.sort((a, b) => b.rating - a.rating)

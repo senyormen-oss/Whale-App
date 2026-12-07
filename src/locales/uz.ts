@@ -129,6 +129,8 @@ export const uz: Record<Key, string> = {
   'search.empty': "Mutaxassislar topilmadi. Boshqa so'rov bilan urinib ko'ring.",
 
   'spec.notFound': 'Mutaxassis topilmadi',
+  'spec.notFoundHint': "Anketa olib tashlangan yoki havola noto'g'ri bo'lishi mumkin.",
+  'spec.notFoundAction': "Mutaxassislarni ko'rish",
   'spec.shareTitle': "{name} Whale'da",
   'spec.shareText': "{name} profilini Whale'da ko'ring",
   'spec.linkCopied': 'Havola nusxalandi',
