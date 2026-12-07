@@ -385,6 +385,7 @@ export const uz: Record<Key, string> = {
   'auth.err.sms': "SMS yuborib bo'lmadi. Keyinroq urinib ko'ring yoki pochta orqali kiring.",
   'auth.err.wait': "Bu raqamga kod yaqinda yuborilgan. Yangisini {s} soniyadan keyin so'rash mumkin.",
   'gate.close': 'Yopish',
+  'home.guestTitle': 'Mutaxassis toping',
   'seo.homeTitle': "Whale — O'zbekistondagi fotograflar, videograflar, SMM va dizaynerlar",
   'seo.homeDesc': "Toshkent va butun O'zbekiston bo'ylab tekshirilgan fotograf, videograf, SMM mutaxassisi, dizayner yoki dasturchini toping va band qiling: portfolio, sharhlar, narxlar va onlayn yozilish.",
   'seo.categoryTitle': "{category} O'zbekistonda — narxlar, portfolio va sharhlar | Whale",

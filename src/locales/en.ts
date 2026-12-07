@@ -396,6 +396,7 @@ export const en = {
   'auth.err.sms': 'Could not send the SMS. Please try again later or sign in with email.',
   'auth.err.wait': 'A code was sent to this number a moment ago. You can request a new one in {s} s.',
   'gate.close': 'Close',
+  'home.guestTitle': 'Find a specialist',
   'seo.homeTitle': 'Whale — photographers, videographers, SMM and designers in Uzbekistan',
   'seo.homeDesc': 'Find and book a verified photographer, videographer, SMM specialist, designer or developer in Tashkent and across Uzbekistan: portfolios, reviews, prices and online booking.',
   'seo.categoryTitle': '{category} in Uzbekistan — prices, portfolios and reviews | Whale',

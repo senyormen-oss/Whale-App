@@ -96,7 +96,7 @@ export default function HomeScreen({ onNavigate }: Props) {
               {t(greetingKey())}
             </p>
             <h1 className="gradient-text" style={{ margin: 0, fontSize: 26, fontWeight: 800, lineHeight: 1.2 }}>
-              {firstName}
+              {user ? firstName : t('home.guestTitle')}
             </h1>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', position: 'relative' }}>
