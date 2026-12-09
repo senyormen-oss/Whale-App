@@ -33,6 +33,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
   const editing = !!existing
   const [name, setName] = useState(existing?.name ?? ((user?.user_metadata?.full_name as string) || ''))
   const [categoryKey, setCategoryKey] = useState<CategoryKey>(existing?.categoryKey ?? CATEGORIES[0]?.key ?? 'photo')
+  const [extraKeys, setExtraKeys] = useState<CategoryKey[]>(existing?.extraCategories ?? [])
   const [city, setCity] = useState(existing?.city ?? '')
   const [age, setAge] = useState(existing ? String(existing.age) : '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
@@ -73,6 +74,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
       name: name.trim(),
       category: category.names.en,
       categoryKey: category.key,
+      extraCategories: extraKeys.filter(k => k !== category.key).slice(0, 3),
       city: city.trim(),
       age: ageNum,
       price: priceNum,
@@ -134,6 +136,34 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
             ariaLabel={t('form.category')}
             options={CATEGORIES.map(c => ({ value: c.key as CategoryKey, label: categoryLabel(c.key) }))}
           />
+        </div>
+
+        <div>
+          <label style={labelStyle}>{t('form.extraCategories')}</label>
+          <p style={{ margin: '0 0 8px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>{t('form.extraCategoriesHint')}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {CATEGORIES.filter(c => c.key !== categoryKey && (c.active || extraKeys.includes(c.key))).map(c => {
+              const on = extraKeys.includes(c.key)
+              const full = !on && extraKeys.filter(k => k !== categoryKey).length >= 3
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={full}
+                  onClick={() => setExtraKeys(prev => on ? prev.filter(k => k !== c.key) : [...prev.filter(k => k !== categoryKey), c.key])}
+                  style={{
+                    padding: '7px 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 600, cursor: full ? 'default' : 'pointer',
+                    border: on ? '1px solid #0ABAB5' : '1px solid rgba(var(--fg-rgb),0.12)',
+                    background: on ? 'rgba(10,186,181,0.15)' : 'transparent',
+                    color: on ? 'var(--accent-text)' : 'var(--ink)', opacity: full ? 0.4 : 1,
+                  }}
+                >
+                  {on ? '✓ ' : '+ '}{categoryLabel(c.key)}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

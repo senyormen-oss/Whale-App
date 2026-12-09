@@ -502,6 +502,8 @@ export const uz: Record<Key, string> = {
   'form.title': "Mutaxassis bo'lish",
   'form.intro': "Bir marta to'ldiring - Whale'ning istalgan mijozi band qila oladigan ochiq anketa yaratiladi.",
   'form.category': 'Toifa',
+  'form.extraCategories': "Qo'shimcha kasblar",
+  'form.extraCategoriesHint': "Masalan, dasturchi va veb-dasturchi bo'lsangiz, 3 tagacha kasbni belgilang. Anketangiz har bir kategoriyada chiqadi.",
   'form.city': 'Shahar',
   'form.cityPlaceholder': 'Toshkent',
   'form.price': "Bir seans narxi (so'm)",

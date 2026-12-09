@@ -137,7 +137,7 @@ export default async function handler(req: Request): Promise<Response> {
       return new Response(html, { status: 404, headers })
     }
     const name = seoName(cat)
-    const rows = await query(`specialists?category_key=eq.${encodeURIComponent(cat.key)}&${COLUMNS}&order=rating.desc&limit=100`)
+    const rows = await query(`specialists?or=(category_key.eq.${encodeURIComponent(cat.key)},extra_categories.cs.%7B${encodeURIComponent(cat.key)}%7D)&${COLUMNS}&order=rating.desc&limit=100`)
     const title = `${name} в Узбекистане - цены, портфолио и отзывы | Whale`
     const description = `${name} в Ташкенте и по Узбекистану: проверенные специалисты, портфолио, рейтинг и цены. Сравните и забронируйте онлайн в Whale.`
     const body = `<h1>${esc(name)} в Узбекистане</h1><ul>`

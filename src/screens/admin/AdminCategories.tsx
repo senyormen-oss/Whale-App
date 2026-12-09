@@ -128,7 +128,7 @@ export default function AdminCategories({ specialists }: { specialists: Speciali
   const categories = useCategories()
   const [editing, setEditing] = useState<{ value: CategoryInput; isNew: boolean } | null>(null)
 
-  const countFor = (key: string) => (specialists ?? []).filter(s => s.categoryKey === key).length
+  const countFor = (key: string) => (specialists ?? []).filter(s => s.categoryKey === key || s.extraCategories.includes(key)).length
   const nameOf = (c: Category) => c.names[lang as 'ru' | 'uz' | 'en'] || c.names.en
 
   async function toggle(c: Category) {

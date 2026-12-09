@@ -55,13 +55,13 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
 
   const results = useMemo(() => {
     let list = [...specialists]
-    if (activeCategory) list = list.filter(s => s.categoryKey === activeCategory)
+    if (activeCategory) list = list.filter(s => s.categoryKey === activeCategory || s.extraCategories.includes(activeCategory))
     if (query.trim()) {
       // Compare in one Latin spelling so "Самарканд", "Samarqand" and
       // "Samarkand" all match each other.
       const words = normalizeSearch(query).split(' ').filter(Boolean)
       list = list.filter(s => {
-        const haystack = normalizeSearch([s.name, s.category, categoryLabel(s.categoryKey), s.city, s.bio, ...s.tags].join(' '))
+        const haystack = normalizeSearch([s.name, s.category, categoryLabel(s.categoryKey), ...s.extraCategories.map(categoryLabel), s.city, s.bio, ...s.tags].join(' '))
         return words.every(w => haystack.includes(w))
       })
     }

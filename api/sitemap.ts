@@ -29,7 +29,7 @@ export default async function handler(): Promise<Response> {
   // An empty sitemap (home page only) is better than an error page.
   const [rows, cats] = base && key
     ? await Promise.all([
-      get<{ id: string; category_key: string }>(base, key, 'specialists?select=id,category_key&approved=eq.true&published=eq.true&limit=5000'),
+      get<{ id: string; category_key: string; extra_categories?: string[] }>(base, key, 'specialists?select=id,category_key,extra_categories&approved=eq.true&published=eq.true&limit=5000'),
       get<{ key: string; slug: string; active: boolean }>(base, key, 'categories?select=key,slug,active'),
     ])
     : [[], []]
@@ -37,7 +37,7 @@ export default async function handler(): Promise<Response> {
     ? Object.fromEntries(cats.filter(c => c.active).map(c => [c.key, c.slug]))
     : FALLBACK
 
-  const categories = [...new Set(rows.map(r => slugByKey[r.category_key]).filter(Boolean))]
+  const categories = [...new Set(rows.flatMap(r => [r.category_key, ...(r.extra_categories ?? [])]).map(k => slugByKey[k]).filter(Boolean))]
   const urls = [
     `${SITE}/`,
     ...categories.map(slug => `${SITE}/${slug}`),

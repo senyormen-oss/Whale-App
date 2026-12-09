@@ -514,6 +514,8 @@ export const en = {
   'form.title': 'Become a Specialist',
   'form.intro': 'Fill this in once - it creates your public listing, bookable by any client on Whale.',
   'form.category': 'Category',
+  'form.extraCategories': 'Additional professions',
+  'form.extraCategoriesHint': 'If you are, say, a programmer and also a web developer, pick up to 3. Your listing will appear in each of these categories.',
   'form.city': 'City',
   'form.cityPlaceholder': 'Tashkent',
   'form.price': 'Price per session (UZS)',

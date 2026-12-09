@@ -9,6 +9,7 @@ export function mapSpecialistRow(row: Record<string, any>): Specialist {
     name: row.name,
     category: row.category,
     categoryKey: row.category_key,
+    extraCategories: Array.isArray(row.extra_categories) ? row.extra_categories : [],
     city: row.city,
     age: row.age,
     experience: row.experience,
@@ -112,6 +113,7 @@ export interface SpecialistListingInput {
   name: string
   category: string
   categoryKey: string
+  extraCategories?: string[]
   city: string
   age: number
   price: number
@@ -130,6 +132,7 @@ export async function createSpecialistListing(userId: string, input: SpecialistL
       name: input.name,
       category: input.category,
       category_key: input.categoryKey,
+      ...(input.extraCategories?.length ? { extra_categories: input.extraCategories } : {}),
       city: input.city,
       age: input.age,
       experience: input.experience ?? 0,
@@ -161,6 +164,7 @@ export async function updateSpecialistListing(specialistId: string, patch: Parti
   if (patch.name !== undefined) dbPatch.name = patch.name
   if (patch.category !== undefined) dbPatch.category = patch.category
   if (patch.categoryKey !== undefined) dbPatch.category_key = patch.categoryKey
+  if (patch.extraCategories !== undefined) dbPatch.extra_categories = patch.extraCategories
   if (patch.city !== undefined) dbPatch.city = patch.city
   if (patch.age !== undefined) dbPatch.age = patch.age
   if (patch.price !== undefined) dbPatch.price = patch.price
