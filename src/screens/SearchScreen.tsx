@@ -5,6 +5,7 @@ import type { Screen, CategoryKey } from '../types'
 import { useSpecialists } from '../specialistsData'
 import { useI18n, formatNumber } from '../i18n'
 import { CITIES, cityKeysOf, cityName, citiesLabel, citySearchText } from '../lib/cities'
+import AgencyBadge from '../AgencyBadge'
 import { Search, BadgeCheck, Star, SlidersHorizontal, SearchX, MapPin, Sparkles } from '../icons'
 
 const CYR: Record<string, string> = {
@@ -53,12 +54,14 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
   const [sortBy, setSortBy] = useState<'rating' | 'price_low' | 'price_high' | 'projects'>('rating')
   const [showFilters, setShowFilters] = useState(false)
   const [cityFilter, setCityFilter] = useState<string | null>(null)
+  const [typeFilter, setTypeFilter] = useState<'person' | 'agency' | null>(null)
   const { catalog: specialists } = useSpecialists()
 
   const results = useMemo(() => {
     let list = [...specialists]
     if (activeCategory) list = list.filter(s => s.categoryKey === activeCategory || s.extraCategories.includes(activeCategory))
     if (cityFilter) list = list.filter(s => cityKeysOf(s).includes(cityFilter))
+    if (typeFilter) list = list.filter(s => s.accountType === typeFilter)
     if (query.trim()) {
       // Compare in one Latin spelling so "Самарканд", "Samarqand" and
       // "Samarkand" all match each other.
@@ -74,7 +77,7 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
       case 'price_high': return list.sort((a, b) => b.price - a.price)
       case 'projects':   return list.sort((a, b) => b.projects - a.projects)
     }
-  }, [specialists, query, activeCategory, cityFilter, sortBy, lang])
+  }, [specialists, query, activeCategory, cityFilter, typeFilter, sortBy, lang])
 
   return (
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
@@ -151,6 +154,26 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
                     }}
                   >
                     {key ? cityName(key) : t('search.allCities')}
+                  </button>
+                )
+              })}
+            </div>
+            <p style={{ margin: '14px 0 10px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('account.type')}</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {([null, 'person', 'agency'] as const).map(key => {
+                const on = typeFilter === key
+                return (
+                  <button
+                    key={key ?? 'all'}
+                    onClick={() => setTypeFilter(key)}
+                    style={{
+                      padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600,
+                      border: 'none', fontFamily: 'Outfit, Onest, sans-serif',
+                      background: on ? '#0ABAB5' : 'rgba(var(--fg-rgb),0.08)',
+                      color: on ? '#080808' : 'rgba(var(--fg-rgb),calc(0.7 * var(--tb)))',
+                    }}
+                  >
+                    {key === 'person' ? t('account.persons') : key === 'agency' ? t('account.agencies') : t('account.all')}
                   </button>
                 )
               })}
@@ -275,7 +298,7 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
                   <div>
-                    <p style={{ margin: '0 0 2px', fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>{sp.name}</p>
+                    <p style={{ margin: '0 0 2px', fontSize: 16, fontWeight: 700, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{sp.name}{sp.accountType === 'agency' && <AgencyBadge />}</p>
                     <p style={{ margin: 0, fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', display: 'flex', alignItems: 'center', gap: 4 }}>
                       {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} /> {citiesLabel(sp, 2)}
                     </p>

@@ -35,6 +35,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
   const [name, setName] = useState(existing?.name ?? ((user?.user_metadata?.full_name as string) || ''))
   const [categoryKey, setCategoryKey] = useState<CategoryKey>(existing?.categoryKey ?? CATEGORIES[0]?.key ?? 'photo')
   const [extraKeys, setExtraKeys] = useState<CategoryKey[]>(existing?.extraCategories ?? [])
+  const [accountType, setAccountType] = useState<'person' | 'agency'>(existing?.accountType ?? 'person')
   const [cityKeys, setCityKeys] = useState<string[]>(existing ? cityKeysOf(existing) : [])
   const [age, setAge] = useState(existing ? String(existing.age) : '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
@@ -79,6 +80,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
       // The main (first) city's name also goes to the old text column, for older screens and SEO.
       city: CITIES.find(c => c.key === cityKeys[0])?.ru ?? cityKeys[0],
       cities: cityKeys.slice(0, MAX_CITIES),
+      accountType,
       age: ageNum,
       price: priceNum,
       bio: bio.trim(),
@@ -126,6 +128,32 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
       )}
 
       <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: editing ? 14 : 0 }}>
+        <div>
+          <label style={labelStyle}>{t('account.type')}</label>
+          <div role="radiogroup" aria-label={t('account.type')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {(['person', 'agency'] as const).map(type => {
+              const on = accountType === type
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setAccountType(type)}
+                  style={{
+                    padding: '10px 12px', borderRadius: 14, cursor: 'pointer', textAlign: 'left',
+                    border: on ? '1.5px solid #0ABAB5' : '1px solid rgba(var(--fg-rgb),0.12)',
+                    background: on ? 'rgba(10,186,181,0.12)' : 'transparent', color: 'var(--ink)',
+                  }}
+                >
+                  <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700 }}>{t(type === 'person' ? 'account.person' : 'account.agency')}</span>
+                  <span style={{ display: 'block', fontSize: 11.5, marginTop: 2, color: 'rgba(var(--fg-rgb),calc(0.55 * var(--tb)))' }}>{t(type === 'person' ? 'account.personHint' : 'account.agencyHint')}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
         <div>
           <label style={labelStyle}>{t('form.listingName')}</label>
           <input value={name} onChange={e => setName(e.target.value)} maxLength={100} placeholder={t('form.listingNamePlaceholder')} style={inputStyle} />

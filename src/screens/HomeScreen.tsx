@@ -11,6 +11,7 @@ import { useAuthGate } from '../authGate'
 import { pathFor } from '../lib/routes'
 import { useNotifications, describeNotification, type AppNotification } from '../notifications'
 import { citiesLabel } from '../lib/cities'
+import AgencyBadge from '../AgencyBadge'
 import { LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
 
 function greetingKey() {
@@ -222,6 +223,8 @@ export default function HomeScreen({ onNavigate }: Props) {
           >
             {[...specialists]
               .sort((a, b) => Number(!!b.cover) - Number(!!a.cover) || b.rating - a.rating || b.reviews - a.reviews)
+              // One circle per account: an agency with several listings shows once.
+              .filter((sp, i, all) => !sp.ownerId || all.findIndex(o => o.ownerId === sp.ownerId) === i)
               .slice(0, 15)
               .map(sp => (
                 <button
@@ -245,8 +248,8 @@ export default function HomeScreen({ onNavigate }: Props) {
                   <span style={{ width: '100%', fontSize: 11.5, fontWeight: 700, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center' }}>
                     {sp.name}
                   </span>
-                  <span style={{ width: '100%', marginTop: -4, fontSize: 10, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center', color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>
-                    {categoryLabel(sp.categoryKey)}
+                  <span style={{ width: '100%', marginTop: -4, fontSize: 10, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center', color: sp.accountType === 'agency' ? '#7a4fd6' : 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))', fontWeight: sp.accountType === 'agency' ? 700 : 400 }}>
+                    {sp.accountType === 'agency' ? t('account.agency') : categoryLabel(sp.categoryKey)}
                   </span>
                 </button>
               ))}
@@ -437,7 +440,7 @@ export default function HomeScreen({ onNavigate }: Props) {
               <div style={{ padding: '22px 12px 12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div>
-                    <p style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>{sp.name}</p>
+                    <p style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 700, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>{sp.name}{sp.accountType === 'agency' && <AgencyBadge />}</p>
                     <p style={{ margin: '0 0 6px', fontSize: 11, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))' }}>{categoryLabel(sp.categoryKey)}</p>
                   </div>
                   <LevelBadge level={sp.level} />
@@ -494,6 +497,7 @@ export default function HomeScreen({ onNavigate }: Props) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                   <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>{sp.name}</p>
                   {sp.verified && <BadgeCheck size={14} color="var(--accent-text)" strokeWidth={2} />}
+                  {sp.accountType === 'agency' && <AgencyBadge />}
                 </div>
                 <p style={{ margin: '0 0 4px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))' }}>{categoryLabel(sp.categoryKey)} · {citiesLabel(sp, 1)}</p>
                 <StarRating rating={sp.rating} />

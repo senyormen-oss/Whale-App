@@ -13,6 +13,7 @@ import { VideosBlock, CertificatesBlock, LinksBlock } from './ProfileExtrasView'
 import PriceListView from './PriceListView'
 import Segmented from '../Segmented'
 import { citiesLabel } from '../lib/cities'
+import AgencyBadge from '../AgencyBadge'
 import { LEVEL_ICONS, ArrowLeft, Heart, Share2, BadgeCheck, Star, MessageCircle, MapPin, Flag } from '../icons'
 
 interface Props {
@@ -201,6 +202,7 @@ export default function SpecialistScreen({ specialistId, onNavigate, onBack }: P
             <div style={{ flex: 1, paddingBottom: 4 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                 <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{sp.name}</h1>
+                {sp.accountType === 'agency' && <AgencyBadge size="md" />}
                 {sp.verified && (
                   <span
                     className="verified-pulse"

@@ -12,6 +12,7 @@ export function mapSpecialistRow(row: Record<string, any>): Specialist {
     extraCategories: Array.isArray(row.extra_categories) ? row.extra_categories : [],
     city: row.city,
     cities: Array.isArray(row.cities) ? row.cities : [],
+    accountType: row.account_type === 'agency' ? 'agency' : 'person',
     age: row.age,
     experience: row.experience,
     projects: row.projects,
@@ -117,6 +118,7 @@ export interface SpecialistListingInput {
   extraCategories?: string[]
   city: string
   cities?: string[]
+  accountType?: 'person' | 'agency'
   age: number
   price: number
   bio: string
@@ -137,6 +139,7 @@ export async function createSpecialistListing(userId: string, input: SpecialistL
       ...(input.extraCategories?.length ? { extra_categories: input.extraCategories } : {}),
       city: input.city,
       ...(input.cities?.length ? { cities: input.cities } : {}),
+      ...(input.accountType === 'agency' ? { account_type: 'agency' } : {}),
       age: input.age,
       experience: input.experience ?? 0,
       ...(input.qualification ? { qualification: input.qualification } : {}),
@@ -170,6 +173,7 @@ export async function updateSpecialistListing(specialistId: string, patch: Parti
   if (patch.extraCategories !== undefined) dbPatch.extra_categories = patch.extraCategories
   if (patch.city !== undefined) dbPatch.city = patch.city
   if (patch.cities !== undefined) dbPatch.cities = patch.cities
+  if (patch.accountType !== undefined) dbPatch.account_type = patch.accountType
   if (patch.age !== undefined) dbPatch.age = patch.age
   if (patch.price !== undefined) dbPatch.price = patch.price
   if (patch.bio !== undefined) dbPatch.bio = patch.bio

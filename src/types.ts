@@ -14,6 +14,8 @@ export interface Specialist {
   city: string
   /** City keys from lib/cities (e.g. tashkent, online); empty on older listings. */
   cities: string[]
+  /** One person, or an agency/studio. */
+  accountType: 'person' | 'agency'
   age: number
   experience: number
   projects: number
