@@ -18,6 +18,7 @@ import ListingTools from './ListingTools'
 import SpecialistCalendar from './SpecialistCalendar'
 import { specialistSetOrderStatus, showSlot } from '../lib/schedule'
 import { SpecialistInbox } from './SpecialistInbox'
+import { citiesLabel } from '../lib/cities'
 import { Briefcase, Calendar, ClipboardList, Loader2, MessageSquareText, Phone, TrendingUp, Trash2, Users, Wallet, type IconType } from '../icons'
 
 const MOD_COLORS: Record<Specialist['moderationStatus'], string> = {
@@ -219,7 +220,7 @@ export default function SpecialistWorkspace({ onOpenChat }: { onOpenChat: (item:
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ margin: 0, fontSize: 15, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</p>
                     <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.55 * var(--tb)))' }}>
-                      {categoryLabel(l.categoryKey)} · {l.city} · {formatNumber(l.price)} {t('common.uzs')}
+                      {categoryLabel(l.categoryKey)} · {citiesLabel(l, 2)} · {formatNumber(l.price)} {t('common.uzs')}
                     </p>
                   </div>
                   <span style={{ padding: '3px 10px', borderRadius: 20, fontSize: 10, fontWeight: 700, color, background: 'rgba(var(--fg-rgb),0.06)', flexShrink: 0 }}>

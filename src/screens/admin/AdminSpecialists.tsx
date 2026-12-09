@@ -18,6 +18,7 @@ import { adminUpsertSpecialist, adminModerateListing, fetchUserContact, type Use
 import { uploadChatImage, removeUploadedFiles } from '../../lib/queries'
 import { toSquareAvatar, resizeImage } from '../../lib/image'
 import { Loader2, Star, X, BadgeCheck, Phone, Mail } from '../../icons'
+import { citiesLabel } from '../../lib/cities'
 import { useEffect } from 'react'
 
 const LEVELS = ['bronze', 'silver', 'gold', 'platinum'] as const
@@ -267,7 +268,7 @@ function ModerationSheet({ listing, onClose, onDone }: { listing: Specialist; on
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 6 }}>
         <img src={listing.avatar} alt="" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', background: 'var(--surface)' }} />
         <div>
-          <p style={{ margin: 0, fontSize: 13, color: 'rgba(var(--fg-rgb),calc(0.65 * var(--tb)))' }}>{categoryLabel(listing.categoryKey)} · {listing.city}</p>
+          <p style={{ margin: 0, fontSize: 13, color: 'rgba(var(--fg-rgb),calc(0.65 * var(--tb)))' }}>{categoryLabel(listing.categoryKey)} · {citiesLabel(listing)}</p>
           <p style={{ margin: '2px 0 0', fontSize: 12, fontWeight: 700, color: MOD_COLORS[listing.moderationStatus] }}>{t(`mod.${listing.moderationStatus}` as 'mod.pending')}</p>
         </div>
       </div>
@@ -409,7 +410,7 @@ export default function AdminSpecialists({ specialists, onChanged }: { specialis
                 {s.verified && <BadgeCheck size={14} color="var(--accent-text)" strokeWidth={2.2} />}
               </p>
               <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.55 * var(--tb)))' }}>
-                {categoryLabel(s.categoryKey)} · {s.city} · {formatNumber(s.price)} {t('common.uzs')}
+                {categoryLabel(s.categoryKey)} · {citiesLabel(s, 2)} · {formatNumber(s.price)} {t('common.uzs')}
               </p>
               <p style={{ margin: '2px 0 0', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ color: MOD_COLORS[s.moderationStatus] }}>{t(`mod.${s.moderationStatus}` as 'mod.pending')}</span>{!s.published && s.approved ? ` · ${t('admin.hide')}` : ''}

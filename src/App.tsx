@@ -20,6 +20,7 @@ import { useI18n } from './i18n'
 import { useToast } from './toast'
 import { useAuth } from './auth'
 import { useSpecialists } from './specialistsData'
+import { citiesLabel } from './lib/cities'
 import { Home, Search, ClipboardList, MessageCircle, User, Loader2, X, type IconType } from './icons'
 
 const TABS: { name: TabName; icon: IconType; label: Parameters<typeof import('./i18n').t>[0] }[] = [
@@ -302,8 +303,8 @@ function AuthenticatedApp() {
       if (sp) {
         const category = categoryLabel(sp.categoryKey)
         setPageMeta({
-          title: t('seo.specialistTitle', { name: sp.name, category, city: sp.city }),
-          description: clip(`${sp.bio ? sp.bio.trim().replace(/\.?$/, '. ') : ''}${t('seo.specialistDesc', { name: sp.name, category, city: sp.city })}`),
+          title: t('seo.specialistTitle', { name: sp.name, category, city: citiesLabel(sp, 2) }),
+          description: clip(`${sp.bio ? sp.bio.trim().replace(/\.?$/, '. ') : ''}${t('seo.specialistDesc', { name: sp.name, category, city: citiesLabel(sp, 2) })}`),
           path,
           // Messengers do not show SVG previews (generated initials avatars are SVG).
           image: [sp.cover, sp.avatar].find(u => u && !/\.svg(\?|$)|\/svg(\?|$)/i.test(u)),

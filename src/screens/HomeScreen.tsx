@@ -10,6 +10,7 @@ import UserAvatar from '../UserAvatar'
 import { useAuthGate } from '../authGate'
 import { pathFor } from '../lib/routes'
 import { useNotifications, describeNotification, type AppNotification } from '../notifications'
+import { citiesLabel } from '../lib/cities'
 import { LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
 
 function greetingKey() {
@@ -454,7 +455,7 @@ export default function HomeScreen({ onNavigate }: Props) {
                   <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>{sp.name}</p>
                   {sp.verified && <BadgeCheck size={14} color="var(--accent-text)" strokeWidth={2} />}
                 </div>
-                <p style={{ margin: '0 0 4px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))' }}>{categoryLabel(sp.categoryKey)} · {sp.city}</p>
+                <p style={{ margin: '0 0 4px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))' }}>{categoryLabel(sp.categoryKey)} · {citiesLabel(sp, 1)}</p>
                 <StarRating rating={sp.rating} />
               </div>
               <div style={{ textAlign: 'right' }}>

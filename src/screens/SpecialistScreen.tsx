@@ -12,6 +12,7 @@ import ReportModal from './ReportModal'
 import { VideosBlock, CertificatesBlock, LinksBlock } from './ProfileExtrasView'
 import PriceListView from './PriceListView'
 import Segmented from '../Segmented'
+import { citiesLabel } from '../lib/cities'
 import { LEVEL_ICONS, ArrowLeft, Heart, Share2, BadgeCheck, Star, MessageCircle, MapPin, Flag } from '../icons'
 
 interface Props {
@@ -214,7 +215,7 @@ export default function SpecialistScreen({ specialistId, onNavigate, onBack }: P
                 <LevelIcon size={17} color={level.color} strokeWidth={2} />
               </div>
               <p style={{ margin: '0 0 4px', fontSize: 13, color: 'rgba(var(--fg-rgb),calc(0.6 * var(--tb)))', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
-                {[sp.categoryKey, ...sp.extraCategories].map(categoryLabel).join(', ')} · <MapPin size={12} strokeWidth={2} /> {sp.city}
+                {[sp.categoryKey, ...sp.extraCategories].map(categoryLabel).join(', ')} · <MapPin size={12} strokeWidth={2} /> {citiesLabel(sp)}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <Star size={13} color="#FFD700" fill="#FFD700" strokeWidth={0} />

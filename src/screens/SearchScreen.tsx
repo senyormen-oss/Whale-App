@@ -4,6 +4,7 @@ import { useCategories, categoryIcon } from '../lib/categories'
 import type { Screen, CategoryKey } from '../types'
 import { useSpecialists } from '../specialistsData'
 import { useI18n, formatNumber } from '../i18n'
+import { CITIES, cityKeysOf, cityName, citiesLabel, citySearchText } from '../lib/cities'
 import { Search, BadgeCheck, Star, SlidersHorizontal, SearchX, MapPin, Sparkles } from '../icons'
 
 const CYR: Record<string, string> = {
@@ -51,17 +52,19 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
   }, [activeCategory])
   const [sortBy, setSortBy] = useState<'rating' | 'price_low' | 'price_high' | 'projects'>('rating')
   const [showFilters, setShowFilters] = useState(false)
+  const [cityFilter, setCityFilter] = useState<string | null>(null)
   const { catalog: specialists } = useSpecialists()
 
   const results = useMemo(() => {
     let list = [...specialists]
     if (activeCategory) list = list.filter(s => s.categoryKey === activeCategory || s.extraCategories.includes(activeCategory))
+    if (cityFilter) list = list.filter(s => cityKeysOf(s).includes(cityFilter))
     if (query.trim()) {
       // Compare in one Latin spelling so "Самарканд", "Samarqand" and
       // "Samarkand" all match each other.
       const words = normalizeSearch(query).split(' ').filter(Boolean)
       list = list.filter(s => {
-        const haystack = normalizeSearch([s.name, s.category, categoryLabel(s.categoryKey), ...s.extraCategories.map(categoryLabel), s.city, s.bio, ...s.tags].join(' '))
+        const haystack = normalizeSearch([s.name, s.category, categoryLabel(s.categoryKey), ...s.extraCategories.map(categoryLabel), citySearchText(s), s.bio, ...s.tags].join(' '))
         return words.every(w => haystack.includes(w))
       })
     }
@@ -71,7 +74,7 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
       case 'price_high': return list.sort((a, b) => b.price - a.price)
       case 'projects':   return list.sort((a, b) => b.projects - a.projects)
     }
-  }, [specialists, query, activeCategory, sortBy, lang])
+  }, [specialists, query, activeCategory, cityFilter, sortBy, lang])
 
   return (
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
@@ -131,6 +134,26 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
                   {opt.label}
                 </button>
               ))}
+            </div>
+            <p style={{ margin: '14px 0 10px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('search.city')}</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {[null, ...CITIES.map(c => c.key)].map(key => {
+                const on = cityFilter === key
+                return (
+                  <button
+                    key={key ?? 'all'}
+                    onClick={() => setCityFilter(key)}
+                    style={{
+                      padding: '6px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600,
+                      border: 'none', fontFamily: 'Outfit, Onest, sans-serif',
+                      background: on ? '#0ABAB5' : 'rgba(var(--fg-rgb),0.08)',
+                      color: on ? '#080808' : 'rgba(var(--fg-rgb),calc(0.7 * var(--tb)))',
+                    }}
+                  >
+                    {key ? cityName(key) : t('search.allCities')}
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -254,7 +277,7 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
                   <div>
                     <p style={{ margin: '0 0 2px', fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>{sp.name}</p>
                     <p style={{ margin: 0, fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} /> {sp.city}
+                      {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} /> {citiesLabel(sp, 2)}
                     </p>
                   </div>
                   <div style={{ textAlign: 'right' }}>

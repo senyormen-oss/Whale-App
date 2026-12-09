@@ -7,6 +7,7 @@ import { useAuth } from '../auth'
 import { createSpecialistListing, updateSpecialistListing } from '../lib/queries'
 import { useToast } from '../toast'
 import type { Specialist, CategoryKey } from '../types'
+import { CITIES, MAX_CITIES, cityKeysOf, cityName } from '../lib/cities'
 import { Briefcase, AlertCircle } from '../icons'
 
 interface Props {
@@ -34,7 +35,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
   const [name, setName] = useState(existing?.name ?? ((user?.user_metadata?.full_name as string) || ''))
   const [categoryKey, setCategoryKey] = useState<CategoryKey>(existing?.categoryKey ?? CATEGORIES[0]?.key ?? 'photo')
   const [extraKeys, setExtraKeys] = useState<CategoryKey[]>(existing?.extraCategories ?? [])
-  const [city, setCity] = useState(existing?.city ?? '')
+  const [cityKeys, setCityKeys] = useState<string[]>(existing ? cityKeysOf(existing) : [])
   const [age, setAge] = useState(existing ? String(existing.age) : '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
   const [bio, setBio] = useState(existing?.bio ?? '')
@@ -51,7 +52,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
 
     const ageNum = Number(age)
     const priceNum = Number(price)
-    if (name.trim().length < 2 || !city.trim() || !bio.trim() || !ageNum || !priceNum) {
+    if (name.trim().length < 2 || cityKeys.length === 0 || !bio.trim() || !ageNum || !priceNum) {
       setError(t('auth.fillAll'))
       return
     }
@@ -75,7 +76,9 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
       category: category.names.en,
       categoryKey: category.key,
       extraCategories: extraKeys.filter(k => k !== category.key).slice(0, 3),
-      city: city.trim(),
+      // The main (first) city's name also goes to the old text column, for older screens and SEO.
+      city: CITIES.find(c => c.key === cityKeys[0])?.ru ?? cityKeys[0],
+      cities: cityKeys.slice(0, MAX_CITIES),
       age: ageNum,
       price: priceNum,
       bio: bio.trim(),
@@ -166,15 +169,37 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <div>
-            <label style={labelStyle}>{t('form.city')}</label>
-            <input value={city} onChange={e => setCity(e.target.value)} placeholder={t('form.cityPlaceholder')} maxLength={60} style={inputStyle} />
+        <div>
+          <label style={labelStyle}>{t('form.cities')}</label>
+          <p style={{ margin: '0 0 8px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>{t('form.citiesHint')}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {CITIES.map(c => {
+              const on = cityKeys.includes(c.key)
+              const full = !on && cityKeys.length >= MAX_CITIES
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={full}
+                  onClick={() => setCityKeys(prev => on ? prev.filter(k => k !== c.key) : [...prev, c.key])}
+                  style={{
+                    padding: '7px 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 600, cursor: full ? 'default' : 'pointer',
+                    border: on ? '1px solid #0ABAB5' : '1px solid rgba(var(--fg-rgb),0.12)',
+                    background: on ? 'rgba(10,186,181,0.15)' : 'transparent',
+                    color: on ? 'var(--accent-text)' : 'var(--ink)', opacity: full ? 0.4 : 1,
+                  }}
+                >
+                  {on ? '✓ ' : ''}{cityName(c.key)}
+                </button>
+              )
+            })}
           </div>
-          <div>
-            <label style={labelStyle}>{t('spec.stat.age')}</label>
-            <input value={age} onChange={e => setAge(e.target.value)} type="number" inputMode="numeric" min={16} max={99} placeholder="25" style={inputStyle} />
-          </div>
+        </div>
+
+        <div>
+          <label style={labelStyle}>{t('spec.stat.age')}</label>
+          <input value={age} onChange={e => setAge(e.target.value)} type="number" inputMode="numeric" min={16} max={99} placeholder="25" style={{ ...inputStyle, maxWidth: 160 }} />
         </div>
 
         <div>

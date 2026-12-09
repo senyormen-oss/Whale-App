@@ -12,6 +12,8 @@ export interface Specialist {
   /** Up to three more professions, e.g. a programmer who is also a web developer. */
   extraCategories: CategoryKey[]
   city: string
+  /** City keys from lib/cities (e.g. tashkent, online); empty on older listings. */
+  cities: string[]
   age: number
   experience: number
   projects: number
