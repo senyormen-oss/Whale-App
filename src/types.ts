@@ -16,6 +16,8 @@ export interface Specialist {
   cities: string[]
   /** One person, or an agency/studio. */
   accountType: 'person' | 'agency'
+  /** When the listing was created (ISO); empty on very old rows. */
+  createdAt: string
   age: number
   experience: number
   projects: number

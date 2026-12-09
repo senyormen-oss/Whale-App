@@ -60,7 +60,12 @@ export default function HomeScreen({ onNavigate }: Props) {
   }, [showNotifications])
 
   const featured = specialists.filter(s => s.reviews > 0).sort((a, b) => b.rating - a.rating).slice(0, 5)
-  const newOnes  = specialists.filter(s => s.isNew).slice(0, 4)
+  // Newest first, one card per account (an agency with several listings shows once).
+  const newOnes = specialists
+    .filter(s => s.isNew)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .filter((s, i, all) => !s.ownerId || all.findIndex(o => o.ownerId === s.ownerId) === i)
+    .slice(0, 6)
   const unreadConversations = conversations.filter(c => c.unread > 0)
   const { items: notifications, unread: unreadNotifications, markAllRead } = useNotifications()
   const recent = notifications.slice(0, 12)

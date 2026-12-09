@@ -5,3 +5,7 @@ alter table public.specialists
 alter table public.specialists drop constraint if exists specialists_account_type_check;
 alter table public.specialists add constraint specialists_account_type_check
   check (account_type in ('person', 'agency'));
+
+-- When each listing was created, so "New in Whale" can show the newest first.
+alter table public.specialists
+  add column if not exists created_at timestamptz not null default now();

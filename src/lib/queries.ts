@@ -13,6 +13,7 @@ export function mapSpecialistRow(row: Record<string, any>): Specialist {
     city: row.city,
     cities: Array.isArray(row.cities) ? row.cities : [],
     accountType: row.account_type === 'agency' ? 'agency' : 'person',
+    createdAt: row.created_at ?? '',
     age: row.age,
     experience: row.experience,
     projects: row.projects,
