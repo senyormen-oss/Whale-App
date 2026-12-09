@@ -213,6 +213,46 @@ export default function HomeScreen({ onNavigate }: Props) {
           </div>
         </div>
 
+        {/* Specialists strip: round avatars you can swipe through, like stories */}
+        {specialists.length > 0 && (
+          <div
+            className="hide-scrollbar"
+            aria-label={t('home.top')}
+            style={{ display: 'flex', gap: 14, overflowX: 'auto', scrollSnapType: 'x mandatory', margin: '0 -20px 20px', padding: '2px 20px 4px' }}
+          >
+            {[...specialists]
+              .sort((a, b) => Number(!!b.cover) - Number(!!a.cover) || b.rating - a.rating || b.reviews - a.reviews)
+              .slice(0, 15)
+              .map(sp => (
+                <button
+                  key={sp.id}
+                  onClick={() => onNavigate({ name: 'specialist', id: sp.id })}
+                  style={{ flexShrink: 0, width: 72, scrollSnapAlign: 'start', background: 'none', border: 'none', padding: 0, color: 'var(--ink)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
+                >
+                  <span style={{ position: 'relative', width: 66, height: 66, borderRadius: '50%', padding: 2.5, background: 'conic-gradient(from 210deg, #0ABAB5, #7FE3DF, #0ABAB5, #0A7F7B, #0ABAB5)' }}>
+                    <img
+                      src={sp.avatar}
+                      alt=""
+                      loading="lazy"
+                      style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block', border: '2.5px solid var(--bg)', boxSizing: 'border-box', background: 'var(--surface)' }}
+                    />
+                    {sp.verified && (
+                      <span style={{ position: 'absolute', right: 0, bottom: 0, width: 20, height: 20, borderRadius: '50%', background: '#0ABAB5', border: '2px solid var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <BadgeCheck size={11} color="#080808" strokeWidth={2.6} />
+                      </span>
+                    )}
+                  </span>
+                  <span style={{ width: '100%', fontSize: 11.5, fontWeight: 700, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center' }}>
+                    {sp.name}
+                  </span>
+                  <span style={{ width: '100%', marginTop: -4, fontSize: 10, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center', color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>
+                    {categoryLabel(sp.categoryKey)}
+                  </span>
+                </button>
+              ))}
+          </div>
+        )}
+
         {/* Search bar */}
         <form onSubmit={handleSearch}>
           <div
