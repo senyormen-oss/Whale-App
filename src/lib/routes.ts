@@ -1,5 +1,5 @@
 import type { Screen, TabName } from '../types'
-import { slugForCategory, categoryForSlug } from './categories'
+import { allCategories, slugForCategory, categoryForSlug } from './categories'
 import { CITIES, splitCitySlug } from './cityList'
 
 /** The public address of the site: used for canonical links and the sitemap. */
@@ -8,13 +8,15 @@ export const SITE_URL = 'https://whaleapp.uz'
 
 /** Screens that need an account: guests are asked to sign in before opening them. */
 export function isPrivate(screen: Screen): boolean {
-  return ['booking', 'bookings', 'chats', 'chat', 'dashboard'].includes(screen.name)
+  return ['booking', 'bookings', 'chats', 'chat', 'dashboard', 'jobs', 'newJob'].includes(screen.name)
 }
 
 export function tabFor(screen: Screen): TabName {
   switch (screen.name) {
     case 'search': return 'explore'
-    case 'bookings': return 'bookings'
+    case 'bookings':
+    case 'jobs':
+    case 'newJob': return 'bookings'
     case 'chats':
     case 'chat': return 'messages'
     case 'dashboard': return 'profile'
@@ -40,6 +42,13 @@ export function pathFor(screen: Screen): string {
     case 'specialist': return `/specialist/${encodeURIComponent(screen.id)}`
     case 'booking': return `/specialist/${encodeURIComponent(screen.specialistId)}/book`
     case 'bookings': return '/bookings'
+    case 'jobs': return screen.view === 'feed' ? '/jobs?view=feed' : '/jobs'
+    case 'newJob': {
+      const params = new URLSearchParams()
+      if (screen.category) params.set('category', screen.category)
+      if (screen.city) params.set('city', screen.city)
+      return params.size ? `/jobs/new?${params}` : '/jobs/new'
+    }
     case 'chats':
     case 'chat': return '/chats'
     case 'dashboard': return '/profile'
@@ -56,7 +65,7 @@ function searchForSlug(slug: string): Screen | null {
   return split && category ? { name: 'search', category, city: split.city.key } : null
 }
 
-const APP_PATHS = ['specialist', 'search', 'bookings', 'chats', 'profile']
+const APP_PATHS = ['specialist', 'search', 'bookings', 'chats', 'profile', 'jobs']
 
 /** True for a category address this browser doesn't know yet, e.g. a category added since the app was built. */
 export function needsFreshCategories(pathname: string): boolean {
@@ -89,6 +98,16 @@ export function screensFromLocation(loc: { pathname: string; search: string; has
   }
   const search = searchForSlug(first)
   if (search) return [search]
+  if (first === 'jobs') {
+    const params = new URLSearchParams(loc.search)
+    if (second !== 'new') return [{ name: 'bookings' }, { name: 'jobs', view: params.get('view') === 'feed' ? 'feed' : undefined }]
+    const category = params.get('category')
+    return [{ name: 'home' }, {
+      name: 'newJob',
+      category: allCategories().find(c => c.active && c.key === category)?.key,
+      city: CITIES.find(c => c.key === params.get('city'))?.key,
+    }]
+  }
   if (first === 'bookings') return [{ name: 'bookings' }]
   if (first === 'chats') return [{ name: 'chats' }]
   if (first === 'profile') return [{ name: 'dashboard' }]

@@ -283,7 +283,7 @@ export default function DashboardScreen({ onNavigate }: Props) {
 
       {mode === 'specialist' && (
         <div className="fade-in" style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <SpecialistWorkspace onOpenChat={setOpenChat} />
+          <SpecialistWorkspace onOpenChat={setOpenChat} onOpenJobs={() => onNavigate({ name: 'jobs', view: 'feed' })} />
         </div>
       )}
 

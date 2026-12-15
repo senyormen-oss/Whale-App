@@ -134,5 +134,7 @@ export type Screen =
   | { name: 'chat'; conversationId: string }
   | { name: 'dashboard' }
   | { name: 'bookings' }
+  | { name: 'jobs'; view?: 'mine' | 'feed' }
+  | { name: 'newJob'; category?: CategoryKey; city?: string }
 
 export type TabName = 'home' | 'explore' | 'bookings' | 'messages' | 'profile'

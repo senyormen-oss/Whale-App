@@ -12,6 +12,7 @@ import { pathFor } from '../lib/routes'
 import { useNotifications, describeNotification, type AppNotification } from '../notifications'
 import { citiesLabel } from '../lib/cities'
 import AgencyBadge from '../AgencyBadge'
+import JobPrompt from '../JobPrompt'
 import { LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
 
 function greetingKey() {
@@ -80,6 +81,8 @@ export default function HomeScreen({ onNavigate }: Props) {
 
   function openNotification(n: AppNotification) {
     setShowNotifications(false)
+    if (n.kind === 'new_job') return onNavigate({ name: 'jobs', view: 'feed' })
+    if (n.kind === 'job_response') return onNavigate({ name: 'jobs' })
     const forSpecialist = n.kind === 'new_request' || n.kind === 'client_cancelled' || n.kind.startsWith('listing_')
     onNavigate(forSpecialist ? { name: 'dashboard' } : { name: 'bookings' })
   }
@@ -329,6 +332,11 @@ export default function HomeScreen({ onNavigate }: Props) {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Describe the task instead of searching */}
+      <div style={{ padding: '0 20px', marginBottom: 28 }}>
+        <JobPrompt onNavigate={onNavigate} />
       </div>
 
       {/* Categories */}

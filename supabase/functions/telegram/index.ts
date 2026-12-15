@@ -49,6 +49,12 @@ async function db(path: string, init: RequestInit = {}) {
   return text ? JSON.parse(text) : null
 }
 
+const CITY: Record<string, string> = {
+  online: 'Онлайн, любой город', tashkent: 'Ташкент', samarkand: 'Самарканд', bukhara: 'Бухара', andijan: 'Андижан', namangan: 'Наманган',
+  fergana: 'Фергана', kokand: 'Коканд', margilan: 'Маргилан', nukus: 'Нукус', urgench: 'Ургенч', khiva: 'Хива', karshi: 'Карши',
+  termez: 'Термез', navoi: 'Навои', jizzakh: 'Джизак', gulistan: 'Гулистан', chirchik: 'Чирчик',
+}
+
 type Data = Record<string, string | number | null | undefined>
 
 function money(d: Data) {
@@ -86,6 +92,21 @@ function textFor(kind: string, d: Data, team = false): string {
       return `🎉 <b>Заказ выполнен</b>\n${who} · ${esc(service(d))}\nОставьте отзыв в приложении: ${SITE}`
     case 'client_cancelled':
       return `↩️ <b>Клиент отменил заявку</b> на «${who}»\n${esc(service(d))} · 📅 ${esc(when(d))}`
+    case 'new_job':
+      return [
+        `💼 <b>Новое задание</b> · ${esc(d.category)}`,
+        `📍 ${esc(CITY[String(d.city)] ?? d.city)}${d.date ? ` · 📅 ${esc(new Date(`${d.date}T00:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }))}` : ''}`,
+        `💰 ${d.budget ? `${new Intl.NumberFormat('ru-RU').format(Number(d.budget))} сум` : 'Цена договорная'}`,
+        `💬 ${esc(d.text)}`,
+        team ? '' : `\nОткликнуться: ${SITE}/jobs?view=feed`,
+      ].filter(Boolean).join('\n')
+    case 'job_response':
+      return [
+        `🙋 <b>${who}</b> откликается на ваше задание`,
+        d.price ? `💰 ${new Intl.NumberFormat('ru-RU').format(Number(d.price))} сум` : '',
+        `💬 ${esc(d.text)}`,
+        `\nОтветить: ${SITE}/jobs`,
+      ].filter(Boolean).join('\n')
     case 'listing_approved':
       return `✅ Анкета «${who}» одобрена и видна в каталоге.`
     case 'listing_rejected':

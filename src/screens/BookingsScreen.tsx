@@ -11,7 +11,7 @@ import type { PackageInfo } from '../lib/admin'
 import { formatDate as fmtDate } from '../i18n'
 import { localizeService, formatOrderPrice } from '../data'
 import ReviewModal from './ReviewModal'
-import { ClipboardList, Star } from '../icons'
+import { Briefcase, ChevronRight, ClipboardList, Star } from '../icons'
 
 interface Props {
   onNavigate: (screen: Screen) => void
@@ -64,6 +64,21 @@ export default function BookingsScreen({ onNavigate }: Props) {
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
       <div className="screen-header" style={{ padding: '56px 20px 20px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>{t('bookings.title')}</h1>
+      </div>
+
+      <div style={{ padding: '0 20px 16px' }}>
+        <button
+          onClick={() => onNavigate({ name: 'jobs' })}
+          className="glass"
+          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18, border: '1px solid rgba(10,186,181,0.25)', color: 'var(--ink)', textAlign: 'left', cursor: 'pointer' }}
+        >
+          <Briefcase size={19} color="var(--accent-text)" strokeWidth={1.9} style={{ flexShrink: 0 }} />
+          <span style={{ flex: 1 }}>
+            <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800 }}>{t('jobs.title')}</span>
+            <span style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: 'rgba(var(--fg-rgb),calc(0.55 * var(--tb)))' }}>{t('jobs.linkClient')}</span>
+          </span>
+          <ChevronRight size={18} strokeWidth={2} style={{ flexShrink: 0, opacity: 0.5 }} />
+        </button>
       </div>
 
       {packages.filter(p => p.status === 'active' || p.status === 'pending').length > 0 && (

@@ -9,6 +9,8 @@ import SearchScreen from './screens/SearchScreen'
 import SpecialistScreen from './screens/SpecialistScreen'
 import BookingScreen from './screens/BookingScreen'
 import BookingsScreen from './screens/BookingsScreen'
+import JobsScreen from './screens/JobsScreen'
+import NewJobScreen from './screens/NewJobScreen'
 import ChatScreen from './screens/ChatScreen'
 import DashboardScreen from './screens/DashboardScreen'
 import AuthScreen from './screens/AuthScreen'
@@ -247,7 +249,7 @@ function AuthenticatedApp() {
     if (!user || !authGate) return
     const then = pendingRef.current
     setAuthGate(null)
-    if (then) pushStack(then.name === 'booking' || then.name === 'chat' ? [...screenStack, then] : [then])
+    if (then) pushStack(then.name === 'booking' || then.name === 'chat' || then.name === 'newJob' ? [...screenStack, then] : [then])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
@@ -278,6 +280,13 @@ function AuthenticatedApp() {
       setScreenStack(stack)
       window.history.replaceState({ whale: true, stack, depth: 0 } satisfies HistoryEntry, '', pathFor(stack[stack.length - 1]))
     }
+  }
+
+  /** Swaps the current screen for another, so Back doesn't return to a form already sent. */
+  function replaceTop(screen: Screen) {
+    const stack = [...screenStack.slice(0, -1), screen]
+    setScreenStack(stack)
+    window.history.replaceState({ whale: true, stack, depth: readHistory()?.depth ?? 0 } satisfies HistoryEntry, '', pathFor(screen))
   }
 
   /** A category or city chosen on the search screen changes the address without adding a history step. */
@@ -338,6 +347,10 @@ function AuthenticatedApp() {
         return <BookingScreen specialistId={screen.specialistId} packageId={screen.packageId} serviceId={screen.serviceId} custom={screen.custom} onNavigate={navigate} onBack={goBack} />
       case 'bookings':
         return <BookingsScreen onNavigate={navigate} />
+      case 'jobs':
+        return <JobsScreen view={screen.view} onNavigate={navigate} onBack={goBack} />
+      case 'newJob':
+        return <NewJobScreen initialCategory={screen.category} initialCity={screen.city} onBack={goBack} onCreated={() => replaceTop({ name: 'jobs' })} />
       case 'chats':
         return <ChatScreen onNavigate={navigate} onBack={goBack} />
       case 'chat':

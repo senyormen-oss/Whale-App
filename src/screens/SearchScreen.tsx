@@ -7,6 +7,7 @@ import { useI18n, formatNumber } from '../i18n'
 import { CITIES, cityIn, cityKeysOf, cityName, citiesLabel, citySearchText } from '../lib/cities'
 import { pathFor } from '../lib/routes'
 import AgencyBadge from '../AgencyBadge'
+import JobPrompt from '../JobPrompt'
 import { Search, BadgeCheck, Star, SlidersHorizontal, SearchX, MapPin, Sparkles } from '../icons'
 
 const CYR: Record<string, string> = {
@@ -394,6 +395,10 @@ export default function SearchScreen({ initialCategory, initialCity, initialQuer
             <p style={{ color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))', fontSize: 15 }}>{t('search.empty')}</p>
           </div>
         )}
+      </div>
+
+      <div style={{ padding: '24px 20px 0' }}>
+        <JobPrompt category={activeCategory ?? undefined} city={cityFilter ?? undefined} onNavigate={onNavigate} />
       </div>
     </div>
   )

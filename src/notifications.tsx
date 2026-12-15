@@ -4,12 +4,14 @@ import { subscribeToTables } from './lib/realtime'
 import { useAuth } from './auth'
 import { useToast } from './toast'
 import { t, formatDate } from './i18n'
-import { formatOrderPrice, localizeService } from './data'
+import { formatOrderPrice, formatPrice, localizeService } from './data'
+import { categoryName, findCategory } from './lib/categories'
+import { cityName } from './lib/cities'
 import type { Billing, Currency } from './types'
 
 export type NotificationKind =
   | 'new_request' | 'request_confirmed' | 'request_cancelled' | 'request_completed'
-  | 'client_cancelled' | 'listing_approved' | 'listing_rejected' | 'listing_needs_changes'
+  | 'new_job' | 'job_response' | 'client_cancelled' | 'listing_approved' | 'listing_rejected' | 'listing_needs_changes'
 
 export interface AppNotification {
   id: string
@@ -28,7 +30,12 @@ export function describeNotification(n: AppNotification): { title: string; detai
   const when = d.date ? `${formatDate(d.date)}, ${String(d.slot ?? '').replace('-', '-')}` : ''
   const price = d.amount != null ? formatOrderPrice({ amount: Number(d.amount), currency: (d.currency ?? 'UZS') as Currency, billing: (d.billing ?? 'one_time') as Billing }) : ''
   const svc = d.service ? localizeService(d.service) : ''
+  const category = findCategory(d.category_key) ? categoryName(d.category_key) : d.category ?? ''
   switch (n.kind) {
+    case 'new_job':
+      return { title: t('notif.newJob', { category }), detail: [d.city === 'online' ? t('jobs.anyCity') : cityName(d.city ?? ''), d.budget ? formatPrice(Number(d.budget)) : '', d.text].filter(Boolean).join(' · ') }
+    case 'job_response':
+      return { title: t('notif.jobResponse', { name: who }), detail: [d.price ? formatPrice(Number(d.price)) : '', d.text].filter(Boolean).join(' · ') }
     case 'new_request':
       return { title: t('notif.newRequest', { name: who }), detail: [svc, price, when].filter(Boolean).join(' · ') }
     case 'request_confirmed':
@@ -45,6 +52,8 @@ export function describeNotification(n: AppNotification): { title: string; detai
       return { title: t('notif.listingRejected', { name: who }), detail: d.comment ?? '' }
     case 'listing_needs_changes':
       return { title: t('notif.listingNeedsChanges', { name: who }), detail: d.comment ?? '' }
+    default: // a kind added to the database after this version of the app was loaded
+      return { title: t('home.notifications'), detail: '' }
   }
 }
 

@@ -19,7 +19,7 @@ import SpecialistCalendar from './SpecialistCalendar'
 import { specialistSetOrderStatus, showSlot } from '../lib/schedule'
 import { SpecialistInbox } from './SpecialistInbox'
 import { citiesLabel } from '../lib/cities'
-import { Briefcase, Calendar, ClipboardList, Loader2, MessageSquareText, Phone, TrendingUp, Trash2, Users, Wallet, type IconType } from '../icons'
+import { Briefcase, Calendar, ChevronRight, ClipboardList, Loader2, MessageSquareText, Phone, TrendingUp, Trash2, Users, Wallet, type IconType } from '../icons'
 
 const MOD_COLORS: Record<Specialist['moderationStatus'], string> = {
   pending: '#F5A623',
@@ -44,7 +44,7 @@ const sectionTitle = { margin: '0 0 12px', fontSize: 16, fontWeight: 700, displa
 const mutedText = { margin: 0, fontSize: 13, color: 'rgba(var(--fg-rgb),calc(0.4 * var(--tb)))' } as const
 
 /** The owner's cabinet: several listings, moderation status, incoming orders and messages. */
-export default function SpecialistWorkspace({ onOpenChat }: { onOpenChat: (item: InboxItem) => void }) {
+export default function SpecialistWorkspace({ onOpenChat, onOpenJobs }: { onOpenChat: (item: InboxItem) => void; onOpenJobs: () => void }) {
   const { t } = useI18n()
   const { user } = useAuth()
   const { notify } = useToast()
@@ -192,6 +192,21 @@ export default function SpecialistWorkspace({ onOpenChat }: { onOpenChat: (item:
           <Stat icon={Briefcase} label={t('listings.count')} value={String(listings.length)} />
           <Stat icon={Users} label={t('dash.clients')} value={String(clientCount)} />
         </div>
+      )}
+
+      {listings.some(l => l.approved) && (
+        <button
+          onClick={onOpenJobs}
+          className="glass"
+          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18, border: '1px solid rgba(10,186,181,0.3)', color: 'var(--ink)', textAlign: 'left', cursor: 'pointer' }}
+        >
+          <Briefcase size={19} color="var(--accent-text)" strokeWidth={1.9} style={{ flexShrink: 0 }} />
+          <span style={{ flex: 1 }}>
+            <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800 }}>{t('jobs.forMe')}</span>
+            <span style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: 'rgba(var(--fg-rgb),calc(0.55 * var(--tb)))' }}>{t('jobs.linkSpecialist')}</span>
+          </span>
+          <ChevronRight size={18} strokeWidth={2} style={{ flexShrink: 0, opacity: 0.5 }} />
+        </button>
       )}
 
       {/* My listings */}
