@@ -99,7 +99,7 @@ export default function HomeScreen({ onNavigate }: Props) {
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
 
       {/* Header */}
-      <div style={{ padding: '56px 20px 24px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
+      <div className="screen-header" style={{ padding: '56px 20px 24px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
           <div>
             <p style={{ color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', fontSize: 13, margin: '0 0 4px', letterSpacing: '0.05em', textTransform: 'uppercase' }}>

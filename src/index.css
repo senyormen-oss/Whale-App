@@ -300,6 +300,11 @@ body { font-weight: 450; letter-spacing: 0.005em; }
     overflow: visible !important;
   }
   .screen-wrap { max-width: 1120px; margin: 0 auto; padding-bottom: 40px; }
+  /* The header tint runs the full width instead of stopping at the content column. */
+  .screen-header {
+    background: none !important;
+    border-image: linear-gradient(180deg, var(--bg-header) 0%, transparent 100%) fill 0 / 0 / 0 100vw;
+  }
   .screen-wrap[data-screen='specialist'],
   .screen-wrap[data-screen='chat'] { max-width: 820px; }
   .screen-wrap[data-screen='booking'] { max-width: 580px; }

@@ -39,6 +39,8 @@ const BUILT_IN: Category[] = [
   ['blogger', 'bloger', 'Blogger', 'Блогер', 'Blogger', 'newspaper', '#844DE6'],
   ['photo', 'fotograf', 'Photographer', 'Фотограф', 'Fotograf', 'camera', '#E64DA8'],
   ['prog', 'programmist', 'Programmer', 'Программист', 'Dasturchi', 'code', '#4D84E6'],
+  ['fullstack', 'fullstack-razrabotchik', 'Full-stack Developer', 'Full-stack разработчик', 'Full-stack dasturchi', 'code', '#4D84E6'],
+  ['ai', 'ai-inzhener', 'AI Engineer', 'AI-инженер', 'AI muhandis', 'idea', '#844DE6'],
   ['web', 'veb-razrabotchik', 'Web Developer', 'Веб-разработчик', 'Veb-dasturchi', 'globe', '#0ABAB5'],
   ['design', 'dizayner', 'Designer', 'Дизайнер', 'Dizayner', 'palette', '#C94DE6'],
   ['model', 'model', 'Model', 'Модель', 'Model', 'shirt', '#E6A44D'],

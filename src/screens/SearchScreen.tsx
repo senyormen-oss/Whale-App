@@ -104,7 +104,7 @@ export default function SearchScreen({ initialCategory, initialCity, initialQuer
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
 
       {/* Header */}
-      <div style={{ padding: '56px 20px 16px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
+      <div className="screen-header" style={{ padding: '56px 20px 16px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
         <h1 style={{ margin: '0 0 16px', fontSize: 24, fontWeight: 800 }}>{heading}</h1>
         <div className="glass" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '13px 16px', borderRadius: 16 }}>
           <Search size={16} color="rgba(var(--fg-rgb),calc(0.5 * var(--tb)))" strokeWidth={1.8} />
@@ -333,7 +333,7 @@ export default function SearchScreen({ initialCategory, initialCity, initialQuer
 
             {/* Content */}
             <div style={{ padding: '14px 16px', display: 'flex', gap: 12 }}>
-              <div style={{ position: 'relative', flexShrink: 0 }}>
+              <div style={{ position: 'relative', flexShrink: 0, alignSelf: 'flex-start' }}>
                 <img
                   src={sp.avatar}
                   alt={sp.name}
@@ -351,7 +351,7 @@ export default function SearchScreen({ initialCategory, initialCity, initialQuer
                   <div>
                     <p style={{ margin: '0 0 2px', fontSize: 16, fontWeight: 700, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{sp.name}{sp.accountType === 'agency' && <AgencyBadge />}</p>
                     <p style={{ margin: 0, fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} style={{ flexShrink: 0 }} /> {citiesLabel(sp, 1)}
+                      {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} style={{ flexShrink: 0 }} /> {citiesLabel(sp, 1, cityFilter)}
                     </p>
                   </div>
                   <div style={{ textAlign: 'right' }}>

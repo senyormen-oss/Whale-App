@@ -24,7 +24,7 @@ function ConversationList({ onNavigate }: { onNavigate: (screen: Screen) => void
 
   return (
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
-      <div style={{ padding: '56px 20px 20px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
+      <div className="screen-header" style={{ padding: '56px 20px 20px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>{t('chat.title')}</h1>
       </div>
 

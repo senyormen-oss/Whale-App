@@ -59,8 +59,10 @@ export function cityKeysOf(sp: { cities?: string[]; city: string }): string[] {
 }
 
 /** Text to show for a listing's cities. `max` shortens long lists to "Tashkent +2". */
-export function citiesLabel(sp: { cities?: string[]; city: string }, max = Infinity): string {
-  const keys = cityKeysOf(sp)
+export function citiesLabel(sp: { cities?: string[]; city: string }, max = Infinity, first?: string | null): string {
+  const own = cityKeysOf(sp)
+  // The city the visitor is looking at leads: "Tashkent +3" on the Tashkent page.
+  const keys = first && own.includes(first) ? [first, ...own.filter(k => k !== first)] : own
   if (!keys.length) return sp.city
   const names = keys.map(cityName)
   return names.length > max ? `${names.slice(0, max).join(', ')} +${names.length - max}` : names.join(', ')

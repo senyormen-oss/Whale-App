@@ -223,7 +223,7 @@ export default function BookingScreen({ specialistId, packageId, serviceId, cust
     <div style={{ minHeight: '100%', paddingBottom: 120 }}>
 
       {/* Header */}
-      <div style={{ padding: '52px 20px 20px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
+      <div className="screen-header" style={{ padding: '52px 20px 20px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
           <button
             onClick={onBack}
