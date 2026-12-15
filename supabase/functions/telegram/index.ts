@@ -11,13 +11,13 @@
 //      then turn OFF "Verify JWT" for it (Telegram and the database do not send user tokens).
 //   2. Edge Functions -> Secrets:
 //        TELEGRAM_BOT_TOKEN       token from @BotFather
-//        TELEGRAM_WEBHOOK_SECRET  any long random string (also used in the setWebhook call)
 //        WHALE_HOOK_SECRET        the same value stored in private.settings 'telegram_hook_secret'
 //        TELEGRAM_TEAM_CHAT_ID    id of the team group (optional; get it with /chatid in the group)
 //      SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
+//   3. SQL editor: select public.send_to_telegram('{"setup": true}');
+//      The function then registers itself with Telegram, so the token never goes into a link.
 
 const BOT = Deno.env.get('TELEGRAM_BOT_TOKEN') ?? ''
-const WEBHOOK_SECRET = Deno.env.get('TELEGRAM_WEBHOOK_SECRET') ?? ''
 const HOOK_SECRET = Deno.env.get('WHALE_HOOK_SECRET') ?? ''
 const TEAM_CHAT = Deno.env.get('TELEGRAM_TEAM_CHAT_ID') ?? ''
 const SB_URL = Deno.env.get('SUPABASE_URL') ?? ''
@@ -53,6 +53,17 @@ const CITY: Record<string, string> = {
   online: 'Онлайн, любой город', tashkent: 'Ташкент', samarkand: 'Самарканд', bukhara: 'Бухара', andijan: 'Андижан', namangan: 'Наманган',
   fergana: 'Фергана', kokand: 'Коканд', margilan: 'Маргилан', nukus: 'Нукус', urgench: 'Ургенч', khiva: 'Хива', karshi: 'Карши',
   termez: 'Термез', navoi: 'Навои', jizzakh: 'Джизак', gulistan: 'Гулистан', chirchik: 'Чирчик',
+}
+
+/** What Telegram must send back with every update; derived, so there is one secret less to set up. */
+async function webhookSecret() {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`webhook:${HOOK_SECRET}`))
+  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('')
+}
+
+async function setup() {
+  await tg('setWebhook', { url: `${SB_URL}/functions/v1/telegram`, secret_token: await webhookSecret(), allowed_updates: ['message'] })
+  await tg('setMyCommands', { commands: [{ command: 'start', description: 'Как подключить уведомления' }, { command: 'stop', description: 'Отключить уведомления' }] })
 }
 
 type Data = Record<string, string | number | null | undefined>
@@ -163,7 +174,7 @@ async function fromTelegram(update: any) {
       body: JSON.stringify({ user_id: row.user_id, chat_id: chatId, linked_at: new Date().toISOString() }),
     })
     await db(`telegram_link_codes?code=eq.${code}`, { method: 'DELETE' })
-    await send(chatId, '✅ Готово! Уведомления Whale о заявках будут приходить сюда.\nОтключить: /stop')
+    await send(chatId, '✅ Готово! Уведомления Whale о заявках и заданиях будут приходить сюда.\nОтключить: /stop')
   }
 }
 
@@ -171,10 +182,12 @@ Deno.serve(async req => {
   if (req.method !== 'POST') return new Response('ok')
   try {
     if (HOOK_SECRET && req.headers.get('x-whale-secret') === HOOK_SECRET) {
-      await fromDatabase(await req.json())
+      const payload = await req.json()
+      if (payload.setup) await setup()
+      else await fromDatabase(payload)
       return new Response('ok')
     }
-    if (WEBHOOK_SECRET && req.headers.get('x-telegram-bot-api-secret-token') === WEBHOOK_SECRET) {
+    if (HOOK_SECRET && req.headers.get('x-telegram-bot-api-secret-token') === await webhookSecret()) {
       await fromTelegram(await req.json())
       return new Response('ok')
     }
