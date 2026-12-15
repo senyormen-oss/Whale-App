@@ -1,6 +1,8 @@
 // Serves the app shell for listing and category pages with their own title, description,
 // canonical address, link-preview tags and a plain-text summary. Google runs the app's JavaScript,
 // but Yandex, Telegram, WhatsApp and Instagram previews read only this first HTML response.
+import { CITIES, splitCitySlug } from '../src/lib/cityList'
+
 export const config = { runtime: 'edge' }
 
 const SITE = 'https://whaleapp.uz'
@@ -28,7 +30,13 @@ function seoName(c: Category | undefined): string {
   return c.name_ru === 'SMM' ? 'SMM-специалист' : c.name_ru
 }
 
-type Row = { id: string; name: string; category_key: string; city: string; bio: string | null; avatar: string | null; cover: string | null }
+type Row = { id: string; name: string; category_key: string; city: string; cities: string[] | null; bio: string | null; avatar: string | null; cover: string | null }
+
+/** "Ташкент, Самарканд": from the city list, or the typed text of older listings. */
+function cityText(r: Row, max = 3): string {
+  const names = CITIES.filter(c => r.cities?.includes(c.key)).sort((a, b) => r.cities!.indexOf(a.key) - r.cities!.indexOf(b.key)).map(c => c.ru)
+  return names.slice(0, max).join(', ') || r.city
+}
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -54,7 +62,7 @@ async function query<T = Row>(path: string): Promise<T[]> {
   }
 }
 
-const COLUMNS = 'select=id,name,category_key,city,bio,avatar,cover&approved=eq.true&published=eq.true'
+const COLUMNS = 'select=id,name,category_key,city,cities,bio,avatar,cover&approved=eq.true&published=eq.true'
 
 function render(shell: string, page: { title: string; description: string; path: string; image?: string | null; body: string; jsonLd?: unknown }): string {
   const url = SITE + page.path
@@ -102,19 +110,22 @@ export default async function handler(req: Request): Promise<Response> {
     const slug = cat?.active ? cat.slug : undefined
     const category = seoName(cat)
     const path = `/specialist/${sp.id}`
-    const title = `${sp.name} - ${category}, ${sp.city} | Whale`
-    const description = clip(`${category} ${sp.name}, ${sp.city}. ${sp.bio ? sp.bio.trim().replace(/\.?$/, '. ') : ''}Портфолио, отзывы, цены и онлайн-бронирование в Whale.`)
+    const where = cityText(sp, 2)
+    const homeCity = CITIES.find(c => c.key === sp.cities?.[0])
+    const title = `${sp.name} - ${category}, ${where} | Whale`
+    const description = clip(`${category} ${sp.name}, ${where}. ${sp.bio ? sp.bio.trim().replace(/\.?$/, '. ') : ''}Портфолио, отзывы, цены и онлайн-бронирование в Whale.`)
     // Messengers do not show SVG previews (generated initials avatars are SVG).
     const image = [sp.cover, sp.avatar].find(u => u && !/\.svg(\?|$)|\/svg(\?|$)/i.test(u)) ?? null
-    const body = `<h1>${esc(sp.name)} - ${esc(category)}, ${esc(sp.city)}</h1><p>${esc(sp.bio ?? '')}</p>`
+    const body = `<h1>${esc(sp.name)} - ${esc(category)}, ${esc(where)}</h1><p>${esc(sp.bio ?? '')}</p>`
       + (slug ? `<p><a href="/${slug}">${esc(category)} в Узбекистане</a></p>` : '')
+      + (slug && homeCity ? `<p><a href="/${slug}-${homeCity.key}">${esc(category)} ${homeCity.ruIn}</a></p>` : '')
     const jsonLd = {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'Person', name: sp.name, jobTitle: category, url: SITE + path,
           ...(sp.avatar ? { image: sp.avatar } : {}),
-          address: { '@type': 'PostalAddress', addressLocality: sp.city, addressCountry: 'UZ' },
+          address: { '@type': 'PostalAddress', addressLocality: homeCity && homeCity.key !== 'online' ? homeCity.ru : sp.city, addressCountry: 'UZ' },
         },
         {
           '@type': 'BreadcrumbList',
@@ -131,20 +142,48 @@ export default async function handler(req: Request): Promise<Response> {
 
   if (kind === 'category') {
     const slug = url.searchParams.get('slug') ?? ''
-    const cat = (await loadCategories()).find(c => c.slug === slug && c.active)
+    const categories = (await loadCategories()).filter(c => c.active)
+    // "/videograf", or "/videograf-tashkent" for one city.
+    const split = splitCitySlug(slug)
+    const whole = categories.find(c => c.slug === slug)
+    const cat = whole ?? (split ? categories.find(c => c.slug === split.categorySlug) : undefined)
+    const city = whole ? undefined : split?.city
     if (!cat) {
       const html = shell.replace('</head>', '  <meta name="robots" content="noindex">\n  </head>')
       return new Response(html, { status: 404, headers })
     }
     const name = seoName(cat)
-    const rows = await query(`specialists?or=(category_key.eq.${encodeURIComponent(cat.key)},extra_categories.cs.%7B${encodeURIComponent(cat.key)}%7D)&${COLUMNS}&order=rating.desc&limit=100`)
-    const title = `${name} в Узбекистане - цены, портфолио и отзывы | Whale`
-    const description = `${name} в Ташкенте и по Узбекистану: проверенные специалисты, портфолио, рейтинг и цены. Сравните и забронируйте онлайн в Whale.`
-    const body = `<h1>${esc(name)} в Узбекистане</h1><ul>`
-      + rows.map(r => `<li><a href="/specialist/${esc(r.id)}">${esc(r.name)}, ${esc(r.city)}</a></li>`).join('')
+    const all = await query(`specialists?or=(category_key.eq.${encodeURIComponent(cat.key)},extra_categories.cs.%7B${encodeURIComponent(cat.key)}%7D)&${COLUMNS}&order=rating.desc&limit=500`)
+    const rows = (city ? all.filter(r => r.cities?.includes(city.key)) : all).slice(0, 100)
+    const where = city ? city.ruIn : 'в Узбекистане'
+    const title = `${name} ${where} - цены, портфолио и отзывы | Whale`
+    const description = `${name} ${city ? city.ruIn : 'в Ташкенте и по Узбекистану'}: проверенные специалисты, портфолио, рейтинг и цены. Сравните и забронируйте онлайн в Whale.`
+    // Links to the same profession elsewhere: only cities that have someone.
+    const otherCities = CITIES.filter(c => c.key !== city?.key && all.some(r => r.cities?.includes(c.key)))
+    const body = `<h1>${esc(name)} ${where}</h1><ul>`
+      + rows.map(r => `<li><a href="/specialist/${esc(r.id)}">${esc(r.name)}, ${esc(cityText(r))}</a></li>`).join('')
       + '</ul>'
-    let html = render(shell, { title, description, path: `/${slug}`, body })
-    // An empty category has nothing for search engines yet.
+      + (city ? `<p><a href="/${cat.slug}">${esc(name)} в Узбекистане</a></p>` : '')
+      + otherCities.map(c => `<p><a href="/${cat.slug}-${c.key}">${esc(name)} ${c.ruIn}</a></p>`).join('')
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Whale', item: SITE + '/' },
+            { '@type': 'ListItem', position: 2, name, item: `${SITE}/${cat.slug}` },
+            ...(city ? [{ '@type': 'ListItem', position: 3, name: city.ru, item: `${SITE}/${slug}` }] : []),
+          ],
+        },
+        {
+          '@type': 'ItemList', name: `${name} ${where}`,
+          itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.name, url: `${SITE}/specialist/${r.id}` })),
+        },
+      ],
+    }
+    let html = render(shell, { title, description, path: `/${slug}`, body, jsonLd })
+    // An empty category or city has nothing for search engines yet.
     if (rows.length === 0) html = html.replace('</head>', '  <meta name="robots" content="noindex">\n  </head>')
     return new Response(html, { headers })
   }

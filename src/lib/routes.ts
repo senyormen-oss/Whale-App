@@ -1,5 +1,6 @@
 import type { Screen, TabName } from '../types'
 import { slugForCategory, categoryForSlug } from './categories'
+import { CITIES, splitCitySlug } from './cityList'
 
 /** The public address of the site: used for canonical links and the sitemap. */
 export const SITE_URL = 'https://whaleapp.uz'
@@ -25,12 +26,17 @@ export function tabFor(screen: Screen): TabName {
 export function pathFor(screen: Screen): string {
   switch (screen.name) {
     case 'home': return '/'
-    case 'search':
+    case 'search': {
       if (screen.category && !screen.query) {
         const slug = slugForCategory(screen.category)
-        return slug ? `/${slug}` : `/search?category=${encodeURIComponent(screen.category)}`
+        if (slug) return screen.city ? `/${slug}-${screen.city}` : `/${slug}`
       }
-      return screen.query ? `/search?q=${encodeURIComponent(screen.query)}` : '/search'
+      const params = new URLSearchParams()
+      if (screen.query) params.set('q', screen.query)
+      else if (screen.category) params.set('category', screen.category)
+      if (screen.city) params.set('city', screen.city)
+      return params.size ? `/search?${params}` : '/search'
+    }
     case 'specialist': return `/specialist/${encodeURIComponent(screen.id)}`
     case 'booking': return `/specialist/${encodeURIComponent(screen.specialistId)}/book`
     case 'bookings': return '/bookings'
@@ -38,6 +44,24 @@ export function pathFor(screen: Screen): string {
     case 'chat': return '/chats'
     case 'dashboard': return '/profile'
   }
+}
+
+/** "/videograf" or "/videograf-tashkent" -> what to show; null for any other address. */
+function searchForSlug(slug: string): Screen | null {
+  // A category an admin named "...-tashkent" wins over the category + city reading.
+  const whole = categoryForSlug(slug)
+  if (whole) return { name: 'search', category: whole }
+  const split = splitCitySlug(slug)
+  const category = split && categoryForSlug(split.categorySlug)
+  return split && category ? { name: 'search', category, city: split.city.key } : null
+}
+
+const APP_PATHS = ['specialist', 'search', 'bookings', 'chats', 'profile']
+
+/** True for a category address this browser doesn't know yet, e.g. a category added since the app was built. */
+export function needsFreshCategories(pathname: string): boolean {
+  const parts = pathname.split('/').filter(Boolean)
+  return parts.length === 1 && !APP_PATHS.includes(parts[0]) && !searchForSlug(parts[0])
 }
 
 /** Rebuilds the screen stack from an address, so links and reloads open the right page. */
@@ -60,10 +84,11 @@ export function screensFromLocation(loc: { pathname: string; search: string; has
     const params = new URLSearchParams(loc.search)
     const q = params.get('q')?.trim()
     const category = params.get('category')?.trim()
-    return [{ name: 'search', query: q || undefined, category: category || undefined }]
+    const city = CITIES.find(c => c.key === params.get('city'))?.key
+    return [{ name: 'search', query: q || undefined, category: category || undefined, city }]
   }
-  const categoryKey = categoryForSlug(first)
-  if (categoryKey) return [{ name: 'search', category: categoryKey }]
+  const search = searchForSlug(first)
+  if (search) return [search]
   if (first === 'bookings') return [{ name: 'bookings' }]
   if (first === 'chats') return [{ name: 'chats' }]
   if (first === 'profile') return [{ name: 'dashboard' }]

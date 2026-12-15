@@ -1,5 +1,7 @@
-// sitemap.xml for search engines: the home page, every category that has listings, and every
+// sitemap.xml for search engines: the home page, every category and category + city that has listings, and every
 // approved, published listing. Built from the database, so new listings appear within ten minutes.
+import { CITIES } from '../src/lib/cityList'
+
 export const config = { runtime: 'edge' }
 
 const SITE = 'https://whaleapp.uz'
@@ -29,7 +31,7 @@ export default async function handler(): Promise<Response> {
   // An empty sitemap (home page only) is better than an error page.
   const [rows, cats] = base && key
     ? await Promise.all([
-      get<{ id: string; category_key: string; extra_categories?: string[] }>(base, key, 'specialists?select=id,category_key,extra_categories&approved=eq.true&published=eq.true&limit=5000'),
+      get<{ id: string; category_key: string; extra_categories?: string[]; cities?: string[] }>(base, key, 'specialists?select=id,category_key,extra_categories,cities&approved=eq.true&published=eq.true&limit=5000'),
       get<{ key: string; slug: string; active: boolean }>(base, key, 'categories?select=key,slug,active'),
     ])
     : [[], []]
@@ -38,9 +40,14 @@ export default async function handler(): Promise<Response> {
     : FALLBACK
 
   const categories = [...new Set(rows.flatMap(r => [r.category_key, ...(r.extra_categories ?? [])]).map(k => slugByKey[k]).filter(Boolean))]
+  const known = new Set(CITIES.map(c => c.key))
+  const cityPages = [...new Set(rows.flatMap(r =>
+    [r.category_key, ...(r.extra_categories ?? [])].map(k => slugByKey[k]).filter(Boolean)
+      .flatMap(slug => (r.cities ?? []).filter(c => known.has(c)).map(c => `${slug}-${c}`))))]
   const urls = [
     `${SITE}/`,
     ...categories.map(slug => `${SITE}/${slug}`),
+    ...cityPages.map(path => `${SITE}/${path}`),
     ...rows.map(r => `${SITE}/specialist/${encodeURIComponent(r.id)}`),
   ]
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

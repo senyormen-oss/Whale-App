@@ -127,7 +127,7 @@ export interface Order {
 
 export type Screen =
   | { name: 'home' }
-  | { name: 'search'; category?: CategoryKey; query?: string }
+  | { name: 'search'; category?: CategoryKey; query?: string; city?: string }
   | { name: 'specialist'; id: string }
   | { name: 'booking'; specialistId: string; packageId?: string; serviceId?: string; custom?: boolean }
   | { name: 'chats' }

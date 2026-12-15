@@ -4,7 +4,8 @@ import { useCategories, categoryIcon } from '../lib/categories'
 import type { Screen, CategoryKey } from '../types'
 import { useSpecialists } from '../specialistsData'
 import { useI18n, formatNumber } from '../i18n'
-import { CITIES, cityKeysOf, cityName, citiesLabel, citySearchText } from '../lib/cities'
+import { CITIES, cityIn, cityKeysOf, cityName, citiesLabel, citySearchText } from '../lib/cities'
+import { pathFor } from '../lib/routes'
 import AgencyBadge from '../AgencyBadge'
 import { Search, BadgeCheck, Star, SlidersHorizontal, SearchX, MapPin, Sparkles } from '../icons'
 
@@ -25,9 +26,10 @@ function normalizeSearch(text: string): string {
 
 interface Props {
   initialCategory?: CategoryKey
+  initialCity?: string
   initialQuery?: string
   onNavigate: (screen: Screen) => void
-  onCategoryChange?: (category: CategoryKey | null) => void
+  onFiltersChange?: (category: CategoryKey | null, city: string | null) => void
 }
 
 function StarRating({ rating }: { rating: number }) {
@@ -39,21 +41,26 @@ function StarRating({ rating }: { rating: number }) {
   )
 }
 
-export default function SearchScreen({ initialCategory, initialQuery, onNavigate, onCategoryChange }: Props) {
+export default function SearchScreen({ initialCategory, initialCity, initialQuery, onNavigate, onFiltersChange }: Props) {
   const CATEGORIES = useCategories().filter(c => c.active)
   const { t, lang } = useI18n()
   const [query, setQuery] = useState(initialQuery ?? '')
   const [activeCategory, setActiveCategory] = useState<CategoryKey | null>(initialCategory ?? null)
-  // Keep the address in step with the chosen category ("/fotograf"), so it can be shared and indexed.
+  const [cityFilter, setCityFilter] = useState<string | null>(initialCity ?? null)
+  // Back/Forward or a link to another category or city while this screen is already open.
+  useEffect(() => {
+    setActiveCategory(initialCategory ?? null)
+    setCityFilter(initialCity ?? null)
+  }, [initialCategory, initialCity])
+  // Keep the address in step with the filters ("/fotograf-tashkent"), so it can be shared and indexed.
   const firstRun = useRef(true)
   useEffect(() => {
     if (firstRun.current) { firstRun.current = false; return }
-    onCategoryChange?.(activeCategory)
+    onFiltersChange?.(activeCategory, cityFilter)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeCategory])
+  }, [activeCategory, cityFilter])
   const [sortBy, setSortBy] = useState<'rating' | 'price_low' | 'price_high' | 'projects'>('rating')
   const [showFilters, setShowFilters] = useState(false)
-  const [cityFilter, setCityFilter] = useState<string | null>(null)
   const [typeFilter, setTypeFilter] = useState<'person' | 'agency' | null>(null)
   const { catalog: specialists } = useSpecialists()
 
@@ -79,12 +86,26 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
     }
   }, [specialists, query, activeCategory, cityFilter, typeFilter, sortBy, lang])
 
+  // Cities that have someone in the chosen category: shown as links under the categories.
+  const categoryCities = useMemo(() => {
+    if (!activeCategory) return []
+    const keys = new Set(specialists
+      .filter(s => s.categoryKey === activeCategory || s.extraCategories.includes(activeCategory))
+      .flatMap(cityKeysOf))
+    if (cityFilter) keys.add(cityFilter)
+    return CITIES.filter(c => keys.has(c.key)).map(c => c.key)
+  }, [specialists, activeCategory, cityFilter])
+
+  const heading = cityFilter
+    ? `${activeCategory ? categoryLabel(activeCategory) : t('search.specialists')} ${cityIn(cityFilter)}`
+    : t('search.title')
+
   return (
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
 
       {/* Header */}
       <div style={{ padding: '56px 20px 16px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
-        <h1 style={{ margin: '0 0 16px', fontSize: 24, fontWeight: 800 }}>{t('search.title')}</h1>
+        <h1 style={{ margin: '0 0 16px', fontSize: 24, fontWeight: 800 }}>{heading}</h1>
         <div className="glass" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '13px 16px', borderRadius: 16 }}>
           <Search size={16} color="rgba(var(--fg-rgb),calc(0.5 * var(--tb)))" strokeWidth={1.8} />
           <input
@@ -217,6 +238,36 @@ export default function SearchScreen({ initialCategory, initialQuery, onNavigate
           )
         })}
       </div>
+
+      {/* Cities for the chosen category: real links, so search engines find the city pages */}
+      {activeCategory && categoryCities.length > 0 && (
+        <nav aria-label={t('search.city')} className="hide-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', padding: '0 20px 16px', marginTop: -4 }}>
+          <MapPin size={14} color="rgba(var(--fg-rgb),calc(0.5 * var(--tb)))" strokeWidth={2} style={{ flexShrink: 0 }} />
+          {[null, ...categoryCities].map(key => {
+            const on = cityFilter === key
+            return (
+              <a
+                key={key ?? 'all'}
+                href={pathFor({ name: 'search', category: activeCategory, city: key ?? undefined })}
+                aria-current={on ? 'page' : undefined}
+                onClick={e => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return
+                  e.preventDefault()
+                  setCityFilter(key)
+                }}
+                style={{
+                  flexShrink: 0, padding: '6px 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 600, textDecoration: 'none',
+                  border: on ? '1px solid #0ABAB5' : '1px solid rgba(var(--fg-rgb),0.12)',
+                  background: on ? 'rgba(10,186,181,0.15)' : 'transparent',
+                  color: on ? 'var(--accent-text)' : 'var(--ink)',
+                }}
+              >
+                {key ? cityName(key) : t('search.allCities')}
+              </a>
+            )
+          })}
+        </nav>
+      )}
 
       {/* Results count */}
       <div style={{ padding: '0 20px 14px' }}>

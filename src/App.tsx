@@ -20,7 +20,7 @@ import { useI18n } from './i18n'
 import { useToast } from './toast'
 import { useAuth } from './auth'
 import { useSpecialists } from './specialistsData'
-import { citiesLabel } from './lib/cities'
+import { citiesLabel, cityIn, cityKeysOf } from './lib/cities'
 import { Home, Search, ClipboardList, MessageCircle, User, Loader2, X, type IconType } from './icons'
 
 const TABS: { name: TabName; icon: IconType; label: Parameters<typeof import('./i18n').t>[0] }[] = [
@@ -280,9 +280,9 @@ function AuthenticatedApp() {
     }
   }
 
-  /** A category chip on the search screen changes the address without adding a history step. */
-  function replaceSearchCategory(category: CategoryKey | null) {
-    const top: Screen = { name: 'search', category: category ?? undefined }
+  /** A category or city chosen on the search screen changes the address without adding a history step. */
+  function replaceSearchFilters(category: CategoryKey | null, city: string | null) {
+    const top: Screen = { name: 'search', category: category ?? undefined, city: city ?? undefined }
     const stack = [...screenStack.slice(0, -1), top]
     setScreenStack(stack)
     window.history.replaceState({ whale: true, stack, depth: readHistory()?.depth ?? 0 } satisfies HistoryEntry, '', pathFor(top))
@@ -314,10 +314,13 @@ function AuthenticatedApp() {
     }
     if (currentScreen.name === 'search' && currentScreen.category && !currentScreen.query) {
       const category = categoryLabel(currentScreen.category)
-      setPageMeta({ title: t('seo.categoryTitle', { category }), description: t('seo.categoryDesc', { category }), path })
-      // An empty category page has nothing for search engines yet.
-      const key = currentScreen.category
-      if (!catalog.some(s => s.categoryKey === key)) setNoIndex(true)
+      const { category: key, city } = currentScreen
+      setPageMeta(city
+        ? { title: t('seo.cityTitle', { category, where: cityIn(city) }), description: t('seo.cityDesc', { category, where: cityIn(city) }), path }
+        : { title: t('seo.categoryTitle', { category }), description: t('seo.categoryDesc', { category }), path })
+      // An empty page has nothing for search engines yet.
+      const listed = catalog.some(s => (s.categoryKey === key || s.extraCategories.includes(key)) && (!city || cityKeysOf(s).includes(city)))
+      if (!listed) setNoIndex(true)
       return
     }
     setPageMeta({ title: t('seo.homeTitle'), description: t('seo.homeDesc'), path })
@@ -328,7 +331,7 @@ function AuthenticatedApp() {
       case 'home':
         return <HomeScreen onNavigate={navigate} />
       case 'search':
-        return <SearchScreen initialCategory={screen.category} initialQuery={screen.query} onNavigate={navigate} onCategoryChange={replaceSearchCategory} />
+        return <SearchScreen initialCategory={screen.category} initialCity={screen.city} initialQuery={screen.query} onNavigate={navigate} onFiltersChange={replaceSearchFilters} />
       case 'specialist':
         return <SpecialistScreen specialistId={screen.id} onNavigate={navigate} onBack={goBack} />
       case 'booking':

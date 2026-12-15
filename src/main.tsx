@@ -12,10 +12,17 @@ import { SpecialistsProvider } from './specialistsData'
 import { AppStoreProvider } from './store'
 import { NotificationsProvider } from './notifications'
 import { loadCategories } from './lib/categories'
+import { needsFreshCategories } from './lib/routes'
 import './index.css'
 
 // Admin-managed categories: the cached list renders at once, the fresh one follows.
-void loadCategories()
+const categoriesLoaded = loadCategories().catch(() => {})
+
+// A link to a category this browser hasn't seen: wait for the list (3 s at most),
+// otherwise the visitor would land on the home page.
+if (needsFreshCategories(window.location.pathname)) {
+  await Promise.race([categoriesLoaded, new Promise(resolve => setTimeout(resolve, 3000))])
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

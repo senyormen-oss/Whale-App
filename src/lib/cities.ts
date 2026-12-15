@@ -1,28 +1,7 @@
 import { getLang } from '../i18n'
+import { CITIES } from './cityList'
 
-/** Cities a specialist can work in. Keys are stored on listings; names are shown per language. */
-export interface City { key: string; ru: string; uz: string; en: string; aliases?: string[] }
-
-export const CITIES: City[] = [
-  { key: 'online', ru: 'Онлайн', uz: 'Onlayn', en: 'Online', aliases: ['удаленно', 'удалённо', 'remote', 'masofaviy'] },
-  { key: 'tashkent', ru: 'Ташкент', uz: 'Toshkent', en: 'Tashkent' },
-  { key: 'samarkand', ru: 'Самарканд', uz: 'Samarqand', en: 'Samarkand' },
-  { key: 'bukhara', ru: 'Бухара', uz: 'Buxoro', en: 'Bukhara' },
-  { key: 'andijan', ru: 'Андижан', uz: 'Andijon', en: 'Andijan' },
-  { key: 'namangan', ru: 'Наманган', uz: 'Namangan', en: 'Namangan' },
-  { key: 'fergana', ru: 'Фергана', uz: "Farg'ona", en: 'Fergana' },
-  { key: 'kokand', ru: 'Коканд', uz: "Qo'qon", en: 'Kokand' },
-  { key: 'margilan', ru: 'Маргилан', uz: "Marg'ilon", en: 'Margilan' },
-  { key: 'nukus', ru: 'Нукус', uz: 'Nukus', en: 'Nukus' },
-  { key: 'urgench', ru: 'Ургенч', uz: 'Urganch', en: 'Urgench' },
-  { key: 'khiva', ru: 'Хива', uz: 'Xiva', en: 'Khiva' },
-  { key: 'karshi', ru: 'Карши', uz: 'Qarshi', en: 'Karshi' },
-  { key: 'termez', ru: 'Термез', uz: 'Termiz', en: 'Termez' },
-  { key: 'navoi', ru: 'Навои', uz: 'Navoiy', en: 'Navoi' },
-  { key: 'jizzakh', ru: 'Джизак', uz: 'Jizzax', en: 'Jizzakh' },
-  { key: 'gulistan', ru: 'Гулистан', uz: 'Guliston', en: 'Gulistan' },
-  { key: 'chirchik', ru: 'Чирчик', uz: 'Chirchiq', en: 'Chirchik' },
-]
+export { CITIES }
 
 export const MAX_CITIES = 5
 
@@ -58,6 +37,16 @@ export function cityName(key: string): string {
   const c = CITIES.find(x => x.key === key)
   if (!c) return key
   return c[getLang() as 'ru' | 'uz' | 'en'] || c.en
+}
+
+/** "в Ташкенте", "Toshkentda", "in Tashkent": the city as it reads after a profession. */
+export function cityIn(key: string): string {
+  const c = CITIES.find(x => x.key === key)
+  if (!c) return key
+  const lang = getLang()
+  if (lang === 'ru') return c.ruIn
+  if (key === 'online') return (lang === 'uz' ? c.uz : c.en).toLowerCase()
+  return lang === 'uz' ? `${c.uz}da` : `in ${c.en}`
 }
 
 /** The cities of a listing as keys, reading older free-text listings too. */
