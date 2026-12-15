@@ -113,7 +113,7 @@ export default function SearchScreen({ initialCategory, initialCity, initialQuer
             onChange={e => setQuery(e.target.value)}
             placeholder={t('search.placeholder')}
             style={{
-              flex: 1, background: 'transparent', border: 'none', outline: 'none',
+              flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none',
               color: 'var(--ink)', fontSize: 15, fontFamily: 'Outfit, Onest, sans-serif',
             }}
           />
@@ -351,7 +351,7 @@ export default function SearchScreen({ initialCategory, initialCity, initialQuer
                   <div>
                     <p style={{ margin: '0 0 2px', fontSize: 16, fontWeight: 700, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{sp.name}{sp.accountType === 'agency' && <AgencyBadge />}</p>
                     <p style={{ margin: 0, fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} /> {citiesLabel(sp, 2)}
+                      {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} style={{ flexShrink: 0 }} /> {citiesLabel(sp, 1)}
                     </p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
