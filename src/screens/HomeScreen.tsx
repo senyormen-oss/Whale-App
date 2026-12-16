@@ -477,7 +477,7 @@ export default function HomeScreen({ onNavigate }: Props) {
             <Sparkles size={17} color="var(--accent-text)" strokeWidth={2} /> {t('home.new')}
           </h2>
         </div>
-        <div className="card-grid" style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="card-grid" style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
           {newOnes.map(sp => (
             <button
               key={sp.id}
@@ -506,16 +506,19 @@ export default function HomeScreen({ onNavigate }: Props) {
                   }} />
                 )}
               </div>
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                  <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>{sp.name}</p>
-                  {sp.verified && <BadgeCheck size={14} color="var(--accent-text)" strokeWidth={2} />}
-                  {sp.accountType === 'agency' && <AgencyBadge />}
+                  <p style={{ margin: 0, minWidth: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink)', overflowWrap: 'anywhere' }}>{sp.name}</p>
+                  {sp.verified && <BadgeCheck size={14} color="var(--accent-text)" strokeWidth={2} style={{ flexShrink: 0 }} />}
                 </div>
                 <p style={{ margin: '0 0 4px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))' }}>{categoryLabel(sp.categoryKey)} · {citiesLabel(sp, 1)}</p>
-                <StarRating rating={sp.rating} />
+                {/* The badge sits here, not by the name: a long name plus the badge pushed the price out of the card. */}
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 8px' }}>
+                  <StarRating rating={sp.rating} />
+                  {sp.accountType === 'agency' && <AgencyBadge />}
+                </div>
               </div>
-              <div style={{ textAlign: 'right' }}>
+              <div style={{ textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
                 <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: 'var(--accent-text)' }}>
                   {formatNumber(sp.price)}
                 </p>

@@ -347,15 +347,15 @@ export default function SearchScreen({ initialCategory, initialCity, initialQuer
                   }} />
                 )}
               </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
-                  <div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 4 }}>
+                  <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                     <p style={{ margin: '0 0 2px', fontSize: 16, fontWeight: 700, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{sp.name}{sp.accountType === 'agency' && <AgencyBadge />}</p>
                     <p style={{ margin: 0, fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', display: 'flex', alignItems: 'center', gap: 4 }}>
                       {categoryLabel(sp.categoryKey)} · <MapPin size={11} strokeWidth={2} style={{ flexShrink: 0 }} /> {citiesLabel(sp, 1, cityFilter)}
                     </p>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
+                  <div style={{ textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
                     <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--accent-text)' }}>
                       {formatNumber(sp.price)}
                     </p>
