@@ -774,7 +774,7 @@ export const en = {
   'notif.listingRejected': 'Listing rejected: {name}',
   'notif.listingNeedsChanges': 'Listing needs changes: {name}',
   'notif.telegram': 'Telegram notifications',
-  'notif.telegramHint': 'New requests and their status will come to your Telegram.',
+  'notif.telegramHint': "New requests, jobs and responses will arrive in your Telegram.",
   'notif.connect': 'Connect Telegram',
   'notif.connected': 'Telegram connected',
   'notif.disconnect': 'Disconnect',

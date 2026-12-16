@@ -760,7 +760,7 @@ export const uz: Record<Key, string> = {
   'notif.listingRejected': 'Anketa rad etildi: {name}',
   'notif.listingNeedsChanges': 'Anketani tuzatish kerak: {name}',
   'notif.telegram': 'Telegram bildirishnomalari',
-  "notif.telegramHint": "Yangi so'rovlar va ularning holati Telegramingizga keladi.",
+  'notif.telegramHint': "Yangi so'rovlar, topshiriqlar va javoblar Telegramingizga keladi.",
   'notif.connect': 'Telegramni ulash',
   'notif.connected': 'Telegram ulangan',
   "notif.disconnect": "O'chirish",

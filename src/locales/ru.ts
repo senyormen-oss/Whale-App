@@ -760,7 +760,7 @@ export const ru: Record<Key, string> = {
   'notif.listingRejected': 'Анкета отклонена: {name}',
   'notif.listingNeedsChanges': 'Анкету нужно исправить: {name}',
   'notif.telegram': 'Уведомления в Telegram',
-  'notif.telegramHint': 'Новые заявки и их статусы будут приходить вам в Telegram.',
+  'notif.telegramHint': "Новые заявки, задания и отклики будут приходить вам в Telegram.",
   'notif.connect': 'Подключить Telegram',
   'notif.connected': 'Telegram подключён',
   'notif.disconnect': 'Отключить',
