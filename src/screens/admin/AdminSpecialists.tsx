@@ -18,7 +18,8 @@ import { adminUpsertSpecialist, adminModerateListing, fetchUserContact, type Use
 import { uploadChatImage, removeUploadedFiles } from '../../lib/queries'
 import { toSquareAvatar, resizeImage } from '../../lib/image'
 import { Loader2, Star, X, BadgeCheck, Phone, Mail } from '../../icons'
-import { citiesLabel } from '../../lib/cities'
+import { CITIES, citiesLabel, cityKeysOf } from '../../lib/cities'
+import CityPicker from '../../CityPicker'
 import { useEffect } from 'react'
 
 const LEVELS = ['bronze', 'silver', 'gold', 'platinum'] as const
@@ -38,7 +39,7 @@ function Editor({ existing, onClose, onSaved }: { existing?: Specialist; onClose
 
   const [name, setName] = useState(existing?.name ?? '')
   const [categoryKey, setCategoryKey] = useState<CategoryKey>(existing?.categoryKey ?? 'photo')
-  const [city, setCity] = useState(existing?.city ?? '')
+  const [cityKeys, setCityKeys] = useState<string[]>(existing ? cityKeysOf(existing) : [])
   const [age, setAge] = useState(existing ? String(existing.age) : '')
   const [price, setPrice] = useState(existing ? String(existing.price) : '')
   const [experience, setExperience] = useState(existing ? String(existing.experience) : '')
@@ -97,7 +98,7 @@ function Editor({ existing, onClose, onSaved }: { existing?: Specialist; onClose
   async function save() {
     setError(null)
     const ageNum = Number(age), priceNum = Number(price), expNum = experience === '' ? 0 : Number(experience)
-    if (name.trim().length < 2 || !city.trim() || !ageNum || !priceNum) return setError(t('auth.fillAll'))
+    if (name.trim().length < 2 || !cityKeys.length || !ageNum || !priceNum) return setError(t('auth.fillAll'))
     if (ageNum < 16 || ageNum > 99) return setError(t('form.ageRange'))
     if (priceNum < 1000 || priceNum > 100_000_000) return setError(t('form.priceRange'))
     if (!Number.isFinite(expNum) || expNum < 0 || expNum > 60) return setError(t('form.expRange'))
@@ -110,7 +111,9 @@ function Editor({ existing, onClose, onSaved }: { existing?: Specialist; onClose
         name: name.trim(),
         category: category.names.en,
         category_key: category.key,
-        city: city.trim(),
+        // The main city's name also goes to the old text column; search and jobs use the list.
+        city: CITIES.find(c => c.key === cityKeys[0])?.ru ?? cityKeys[0],
+        cities: cityKeys,
         age: ageNum,
         price: priceNum,
         experience: Math.round(expNum),
@@ -118,7 +121,8 @@ function Editor({ existing, onClose, onSaved }: { existing?: Specialist; onClose
         qualification: qualification.trim(),
         tags: tags.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12),
         avatar: avatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(name.trim())}&backgroundColor=0ABAB5`,
-        cover: cover && portfolio.includes(cover) ? cover : (portfolio[0] ?? ''),
+        // A banner may be its own picture, not a portfolio photo. removePhoto clears it when its photo goes.
+        cover: cover || (portfolio[0] ?? ''),
         portfolio,
         level,
         available,
@@ -161,8 +165,8 @@ function Editor({ existing, onClose, onSaved }: { existing?: Specialist; onClose
           <Select<CategoryKey> value={categoryKey} onChange={setCategoryKey} ariaLabel={t('form.category')} options={CATEGORIES.map(c => ({ value: c.key as CategoryKey, label: categoryLabel(c.key) }))} />
         </div>
 
+        <div><label style={label}>{t('form.cities')}</label><CityPicker value={cityKeys} onChange={setCityKeys} /></div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <div><label style={label}>{t('form.city')}</label><input value={city} onChange={e => setCity(e.target.value)} maxLength={60} style={input} /></div>
           <div><label style={label}>{t('spec.stat.age')}</label><input value={age} onChange={e => setAge(e.target.value)} type="number" inputMode="numeric" style={input} /></div>
           <div><label style={label}>{t('form.price')}</label><input value={price} onChange={e => setPrice(e.target.value)} type="number" inputMode="numeric" step={1000} style={input} /></div>
           <div><label style={label}>{t('spec.stat.experience')} ({t('form.years')})</label><input value={experience} onChange={e => setExperience(e.target.value)} type="number" inputMode="numeric" style={input} /></div>

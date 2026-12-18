@@ -7,7 +7,8 @@ import { useAuth } from '../auth'
 import { createSpecialistListing, updateSpecialistListing } from '../lib/queries'
 import { useToast } from '../toast'
 import type { Specialist, CategoryKey } from '../types'
-import { CITIES, MAX_CITIES, cityKeysOf, cityName } from '../lib/cities'
+import { CITIES, MAX_CITIES, cityKeysOf } from '../lib/cities'
+import CityPicker from '../CityPicker'
 import { Briefcase, AlertCircle } from '../icons'
 
 interface Props {
@@ -200,29 +201,7 @@ export default function BecomeSpecialistForm({ onCreated, existing, onSaved, onC
         <div>
           <label style={labelStyle}>{t('form.cities')}</label>
           <p style={{ margin: '0 0 8px', fontSize: 12, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>{t('form.citiesHint')}</p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {CITIES.map(c => {
-              const on = cityKeys.includes(c.key)
-              const full = !on && cityKeys.length >= MAX_CITIES
-              return (
-                <button
-                  key={c.key}
-                  type="button"
-                  aria-pressed={on}
-                  disabled={full}
-                  onClick={() => setCityKeys(prev => on ? prev.filter(k => k !== c.key) : [...prev, c.key])}
-                  style={{
-                    padding: '7px 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 600, cursor: full ? 'default' : 'pointer',
-                    border: on ? '1px solid #0ABAB5' : '1px solid rgba(var(--fg-rgb),0.12)',
-                    background: on ? 'rgba(10,186,181,0.15)' : 'transparent',
-                    color: on ? 'var(--accent-text)' : 'var(--ink)', opacity: full ? 0.4 : 1,
-                  }}
-                >
-                  {on ? '✓ ' : ''}{cityName(c.key)}
-                </button>
-              )
-            })}
-          </div>
+          <CityPicker value={cityKeys} onChange={setCityKeys} />
         </div>
 
         <div>

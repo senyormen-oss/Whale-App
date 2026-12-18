@@ -132,6 +132,7 @@ export interface SpecialistPayload {
   category: string
   category_key: string
   city: string
+  cities: string[]
   age: number
   price: number
   experience: number
