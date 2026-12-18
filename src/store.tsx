@@ -5,6 +5,7 @@ import { useAuth } from './auth'
 import { useToast } from './toast'
 import { t, formatTime } from './i18n'
 import type { Conversation, Message, Order } from './types'
+import { fetchClientChats, type InboxItem } from './lib/queries'
 
 const NOTIF_PREF_KEY = 'whale.notificationsEnabled'
 
@@ -72,6 +73,9 @@ interface AppStore {
   ready: boolean
   orders: Order[]
   conversations: Conversation[]
+  /** Clients who wrote to this account's own listings; null when it has no listings. */
+  clientChats: InboxItem[] | null
+  reloadClientChats: () => Promise<void>
   messagesByConversation: Record<string, Message[]>
   favorites: string[]
   notificationsEnabled: boolean
@@ -130,6 +134,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const { notify } = useToast()
   const [orders, setOrders] = useState<Order[]>([])
   const [conversations, setConversations] = useState<Conversation[]>([])
+  const [clientChats, setClientChats] = useState<InboxItem[] | null>(null)
   const [messagesByConversation, setMessagesByConversation] = useState<Record<string, Message[]>>({})
   const [favorites, setFavorites] = useState<string[]>([])
   const [ready, setReady] = useState(false)
@@ -154,12 +159,22 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setMessagesByConversation(prev => ({ ...prev, [conversationId]: (data ?? []).map(mapMessageRow) }))
   }, [])
 
+  const reloadClientChats = useCallback(async () => {
+    if (!user) return
+    try {
+      setClientChats(await fetchClientChats(user.id))
+    } catch (err) {
+      console.error('Failed to load client chats', err)
+    }
+  }, [user])
+
   const refreshData = useCallback(async () => {
     if (!user) return
     const [ordersRes, convsRes, favsRes] = await Promise.all([
       supabase.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('conversations').select('*').eq('user_id', user.id).order('last_time', { ascending: false }),
       supabase.from('favorites').select('specialist_id').eq('user_id', user.id),
+      reloadClientChats(),
     ])
     if (ordersRes.error || convsRes.error || favsRes.error) {
       console.error('Failed to refresh data', ordersRes.error ?? convsRes.error ?? favsRes.error)
@@ -168,13 +183,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setOrders((ordersRes.data ?? []).map(mapOrderRow))
     setConversations((convsRes.data ?? []).map(mapConversationRow))
     setFavorites((favsRes.data ?? []).map(row => row.specialist_id))
-  }, [user])
+  }, [user, reloadClientChats])
 
   // Initial load / user change
   useEffect(() => {
     if (!user) {
       setOrders([])
       setConversations([])
+      setClientChats(null)
       setMessagesByConversation({})
       setFavorites([])
       setReady(true)
@@ -225,6 +241,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     ready,
     orders,
     conversations,
+    clientChats,
+    reloadClientChats,
     messagesByConversation,
     favorites,
     notificationsEnabled,
@@ -362,7 +380,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setOrders(prev => [order, ...prev])
       return { order }
     },
-  }), [ready, orders, conversations, messagesByConversation, favorites, notificationsEnabled, user, fetchThread, book, notify, signOut])
+  }), [ready, orders, conversations, clientChats, reloadClientChats, messagesByConversation, favorites, notificationsEnabled, user, fetchThread, book, notify, signOut])
 
   return <AppStoreContext.Provider value={store}>{children}</AppStoreContext.Provider>
 }

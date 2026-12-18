@@ -216,6 +216,8 @@ export const en = {
   // chat
   'chat.title': 'Messages',
   'chat.empty': 'No conversations yet. Book a specialist to start chatting.',
+  'chat.fromClients': 'From clients',
+  'chat.toSpecialists': 'Your chats with specialists',
   'chat.accepting': 'Accepting bookings',
   'chat.notAccepting': 'Not accepting bookings',
   'chat.today': 'Today',

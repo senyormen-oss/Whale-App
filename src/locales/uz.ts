@@ -207,6 +207,8 @@ export const uz: Record<Key, string> = {
 
   'chat.title': 'Xabarlar',
   'chat.empty': "Hozircha suhbatlar yo'q. Muloqot boshlash uchun mutaxassisni band qiling.",
+  'chat.fromClients': 'Mijozlardan',
+  'chat.toSpecialists': 'Mutaxassislar bilan suhbatlar',
   'chat.accepting': 'Buyurtma qabul qiladi',
   'chat.notAccepting': 'Buyurtma qabul qilmaydi',
   'chat.today': 'Bugun',

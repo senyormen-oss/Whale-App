@@ -214,12 +214,12 @@ function AuthenticatedApp() {
   const [screenStack, setScreenStack] = useState<Screen[]>(initial.visible)
   /** Set while a guest is being asked to sign in; `then` is the screen to open afterwards. */
   const [authGate, setAuthGate] = useState<{ then?: Screen } | null>(initial.blocked ? { then: initial.blocked } : null)
-  const { conversations } = useAppStore()
+  const { conversations, clientChats } = useAppStore()
   const userRef = useRef(user)
   userRef.current = user
 
   const currentScreen = screenStack[screenStack.length - 1]
-  const unreadMessages = conversations.reduce((sum, c) => sum + c.unread, 0)
+  const unreadMessages = [...conversations, ...(clientChats ?? [])].reduce((sum, c) => sum + c.unread, 0)
   // The highlighted tab follows the deepest tab-level screen (a listing opened from Search keeps Search lit).
   const activeTab = tabFor([...screenStack].reverse().find(s => s.name !== 'specialist' && s.name !== 'booking') ?? screenStack[0])
 

@@ -1,45 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth'
 import { useToast } from '../toast'
+import { useAppStore } from '../store'
 import { subscribeToTables } from '../lib/realtime'
 import {
-  fetchSpecialistInbox, fetchThread, sendSpecialistMessage, markSpecialistRead, uploadChatImage,
+  fetchThread, sendSpecialistMessage, markSpecialistRead, uploadChatImage,
   type InboxItem,
 } from '../lib/queries'
 import type { Message } from '../types'
 import { useI18n, localizeSystemMessage } from '../i18n'
 import { ArrowLeft, ArrowUp, ImageIcon, MessageSquareText, Loader2 } from '../icons'
 
-/** List of client conversations on the specialist's own listing. */
-export function SpecialistInbox({ specialistIds, onOpen, onUnreadChange }: {
-  specialistIds: string[]
-  onOpen: (item: InboxItem) => void
-  onUnreadChange?: (count: number) => void
-}) {
+/** Clients who wrote to this account's listings. */
+export function SpecialistInbox({ onOpen }: { onOpen: (item: InboxItem) => void }) {
   const { t } = useI18n()
-  const [items, setItems] = useState<InboxItem[] | null>(null)
+  const { clientChats: items, ready } = useAppStore()
 
-  const load = useCallback(() => {
-    fetchSpecialistInbox(specialistIds)
-      .then(data => {
-        setItems(data)
-        onUnreadChange?.(data.reduce((sum, i) => sum + i.unread, 0))
-      })
-      .catch(err => {
-        console.error('Failed to load inbox', err)
-        setItems(prev => prev ?? [])
-      })
-  }, [specialistIds, onUnreadChange])
-
-  useEffect(() => {
-    load()
-    return subscribeToTables(['messages', 'conversations'], load)
-  }, [load])
-
-  if (items === null) {
+  if (!items && !ready) {
     return <Loader2 className="spin" size={18} color="var(--accent-text)" strokeWidth={2} />
   }
-  if (items.length === 0) {
+  if (!items?.length) {
     return <p style={{ margin: 0, fontSize: 13, color: 'rgba(var(--fg-rgb),calc(0.4 * var(--tb)))' }}>{t('inbox.empty')}</p>
   }
 
@@ -92,6 +72,7 @@ export function SpecialistChatThread({ conversationId, clientName, onBack }: {
 }) {
   const { t } = useI18n()
   const { user } = useAuth()
+  const { reloadClientChats } = useAppStore()
   const { notify } = useToast()
   const [messages, setMessages] = useState<Message[]>([])
   const [loading, setLoading] = useState(true)
@@ -104,11 +85,11 @@ export function SpecialistChatThread({ conversationId, clientName, onBack }: {
     fetchThread(conversationId)
       .then(data => {
         setMessages(data)
-        markSpecialistRead(conversationId).catch(() => {})
+        markSpecialistRead(conversationId).then(reloadClientChats).catch(() => {})
       })
       .catch(err => console.error('Failed to load thread', err))
       .finally(() => setLoading(false))
-  }, [conversationId])
+  }, [conversationId, reloadClientChats])
 
   useEffect(() => {
     load()

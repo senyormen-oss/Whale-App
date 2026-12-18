@@ -18,6 +18,7 @@ import ListingTools from './ListingTools'
 import SpecialistCalendar from './SpecialistCalendar'
 import { specialistSetOrderStatus, showSlot } from '../lib/schedule'
 import { SpecialistInbox } from './SpecialistInbox'
+import { useAppStore } from '../store'
 import { citiesLabel } from '../lib/cities'
 import { Briefcase, Calendar, ChevronRight, ClipboardList, Loader2, MessageSquareText, Phone, TrendingUp, Trash2, Users, Wallet, type IconType } from '../icons'
 
@@ -57,7 +58,8 @@ export default function SpecialistWorkspace({ onOpenChat, onOpenJobs }: { onOpen
   const [creating, setCreating] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
-  const [inboxUnread, setInboxUnread] = useState(0)
+  const { clientChats } = useAppStore()
+  const inboxUnread = (clientChats ?? []).reduce((sum, c) => sum + c.unread, 0)
 
   const loadListings = useCallback(() => {
     if (!user) return
@@ -324,7 +326,7 @@ export default function SpecialistWorkspace({ onOpenChat, onOpenJobs }: { onOpen
             <MessageSquareText size={16} color="var(--accent-text)" strokeWidth={2} /> {t('chat.title')}
             {inboxUnread > 0 && <span style={{ background: '#0ABAB5', color: '#080808', borderRadius: 10, padding: '1px 7px', fontSize: 11, fontWeight: 800 }}>{inboxUnread}</span>}
           </h2>
-          <SpecialistInbox specialistIds={ids} onOpen={onOpenChat} onUnreadChange={setInboxUnread} />
+          <SpecialistInbox onOpen={onOpenChat} />
         </div>
       )}
 

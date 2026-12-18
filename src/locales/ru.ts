@@ -207,6 +207,8 @@ export const ru: Record<Key, string> = {
 
   'chat.title': 'Сообщения',
   'chat.empty': 'Диалогов пока нет. Забронируйте специалиста, чтобы начать общение.',
+  'chat.fromClients': 'От клиентов',
+  'chat.toSpecialists': 'Вы пишете специалистам',
   'chat.accepting': 'Принимает заказы',
   'chat.notAccepting': 'Не принимает заказы',
   'chat.today': 'Сегодня',

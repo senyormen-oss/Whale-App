@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import type { Screen } from '../types'
 import { useAppStore } from '../store'
+import { SpecialistInbox, SpecialistChatThread } from './SpecialistInbox'
 import { useAuth } from '../auth'
 import { useSpecialists } from '../specialistsData'
 import { uploadChatImage } from '../lib/queries'
@@ -19,7 +20,7 @@ const EMOJIS = ['😀', '😂', '😍', '👍', '🙏', '🔥', '🎉', '❤️'
 
 function ConversationList({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
   const { t } = useI18n()
-  const { conversations } = useAppStore()
+  const { conversations, clientChats } = useAppStore()
   const { specialists } = useSpecialists()
 
   return (
@@ -28,7 +29,18 @@ function ConversationList({ onNavigate }: { onNavigate: (screen: Screen) => void
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>{t('chat.title')}</h1>
       </div>
 
-      {conversations.length === 0 ? (
+      {/* Specialists: clients who wrote to their listings come first. */}
+      {clientChats && (
+        <section style={{ padding: '0 20px', marginBottom: 24 }}>
+          <h2 style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 700, color: 'rgba(var(--fg-rgb),calc(0.6 * var(--tb)))' }}>{t('chat.fromClients')}</h2>
+          <SpecialistInbox onOpen={item => onNavigate({ name: 'chat', conversationId: item.id })} />
+        </section>
+      )}
+      {clientChats && conversations.length > 0 && (
+        <h2 style={{ ...{ margin: '0 0 10px', fontSize: 14, fontWeight: 700, color: 'rgba(var(--fg-rgb),calc(0.6 * var(--tb)))' }, padding: '0 20px' }}>{t('chat.toSpecialists')}</h2>
+      )}
+
+      {conversations.length === 0 ? !clientChats && (
         <div style={{ textAlign: 'center', padding: '80px 32px', color: 'rgba(var(--fg-rgb),calc(0.4 * var(--tb)))' }}>
           <MessageSquareText size={44} color="rgba(var(--fg-rgb),calc(0.25 * var(--tb)))" strokeWidth={1.5} style={{ marginBottom: 12 }} />
           <p>{t('chat.empty')}</p>
@@ -326,7 +338,10 @@ function ChatThread({ conversationId, onBack }: { conversationId: string; onBack
 }
 
 export default function ChatScreen({ conversationId, onNavigate, onBack }: Props) {
+  const { clientChats } = useAppStore()
   if (conversationId) {
+    const client = clientChats?.find(c => c.id === conversationId)
+    if (client) return <SpecialistChatThread conversationId={client.id} clientName={client.clientName} onBack={onBack} />
     return <ChatThread conversationId={conversationId} onBack={onBack} />
   }
   return <ConversationList onNavigate={onNavigate} />

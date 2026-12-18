@@ -254,6 +254,13 @@ export interface InboxItem {
   unread: number
 }
 
+/** Client conversations on every listing this account owns; null when it has no listings. */
+export async function fetchClientChats(userId: string): Promise<InboxItem[] | null> {
+  const { data, error } = await supabase.from('specialists').select('id').eq('owner_id', userId)
+  if (error) throw error
+  return data?.length ? fetchSpecialistInbox(data.map(r => r.id)) : null
+}
+
 /** Conversations on the specialist's own listing, newest first, with the client's name. */
 export async function fetchSpecialistInbox(specialistIds: string[]): Promise<InboxItem[]> {
   if (specialistIds.length === 0) return []
