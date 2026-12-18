@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth, validatePassword } from '../auth'
 import { useI18n } from '../i18n'
+import { Wordmark } from '../holiday'
 import LanguageSwitcher from '../LanguageSwitcher'
 import Segmented from '../Segmented'
 import ThemeSwitcher from '../ThemeSwitcher'
@@ -171,12 +172,12 @@ function PhoneLogin({ onBack, openLegal }: { onBack: () => void; openLegal: (doc
 
   return (
     <Shell>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 28 }}>
         <ThemeSwitcher compact />
         <LanguageSwitcher compact />
       </div>
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
-        <h1 className="gradient-text" style={{ margin: '0 0 6px', fontSize: 32, fontWeight: 900 }}>Whale</h1>
+        <h1 className="gradient-text" style={{ margin: '0 0 6px', fontSize: 32, fontWeight: 900 }}><Wordmark /></h1>
         <p style={{ margin: 0, fontSize: 14, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>{t('auth.phoneTitle')}</p>
       </div>
 
@@ -385,12 +386,12 @@ export default function AuthScreen() {
 
   return (
     <Shell>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 28 }}>
         <ThemeSwitcher compact />
         <LanguageSwitcher compact />
       </div>
       <div style={{ textAlign: 'center', marginBottom: 32 }}>
-        <h1 className="gradient-text floaty" style={{ margin: '0 0 6px', fontSize: 32, fontWeight: 900 }}>Whale</h1>
+        <h1 className="gradient-text floaty" style={{ margin: '0 0 6px', fontSize: 32, fontWeight: 900 }}><Wordmark /></h1>
         <p style={{ margin: 0, fontSize: 14, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>
           {view === 'forgot' ? t('auth.resetTitle') : t('auth.tagline')}
         </p>

@@ -10,6 +10,7 @@ import SpecialistScreen from './screens/SpecialistScreen'
 import BookingScreen from './screens/BookingScreen'
 import BookingsScreen from './screens/BookingsScreen'
 import JobsScreen from './screens/JobsScreen'
+import { Wordmark } from './holiday'
 import NewJobScreen from './screens/NewJobScreen'
 import ChatScreen from './screens/ChatScreen'
 import DashboardScreen from './screens/DashboardScreen'
@@ -54,7 +55,7 @@ function BottomNav({ activeTab, onTabChange, unreadMessages, hideOnMobile }: {
         className="glass-dark nav-bar"
         style={{ position: 'relative', display: 'flex', padding: '8px 8px 24px', borderRadius: '24px 24px 0 0' }}
       >
-        <div className="nav-brand" aria-hidden>Whale</div>
+        <div className="nav-brand" aria-hidden><Wordmark /></div>
         {/* Sliding highlight: glides from tab to tab */}
         <span
           aria-hidden

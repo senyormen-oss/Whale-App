@@ -13,6 +13,7 @@ import { useNotifications, describeNotification, type AppNotification } from '..
 import { citiesLabel } from '../lib/cities'
 import AgencyBadge from '../AgencyBadge'
 import JobPrompt from '../JobPrompt'
+import { BannerFir, Garland, Snow, holidayYear } from '../holiday'
 import { LEVEL_ICONS, Bell, Search, BadgeCheck, Star, Sparkles, MessageSquareText, User, Briefcase, X, ClipboardList } from '../icons'
 
 function greetingKey() {
@@ -98,11 +99,16 @@ export default function HomeScreen({ onNavigate }: Props) {
     onNavigate({ name: 'search', query: searchValue.trim() || undefined })
   }
 
+  const newYear = holidayYear()
+  // Before the holidays: book for them. After midnight on 1 January: congratulations.
+  const promo = newYear === null ? 'home.promo' : newYear > new Date().getFullYear() ? 'home.newYear' : 'home.january'
+
   return (
     <div style={{ minHeight: '100%', paddingBottom: 100 }}>
 
       {/* Header */}
-      <div className="screen-header" style={{ padding: '56px 20px 24px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
+      <div className="screen-header" style={{ position: 'relative', padding: '56px 20px 24px', background: 'linear-gradient(180deg, var(--bg-header) 0%, transparent 100%)' }}>
+        {newYear !== null && <><Garland /><Snow /></>}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
           <div>
             <p style={{ color: 'rgba(var(--fg-rgb),calc(0.45 * var(--tb)))', fontSize: 13, margin: '0 0 4px', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
@@ -307,24 +313,28 @@ export default function HomeScreen({ onNavigate }: Props) {
             padding: '24px 20px', minHeight: 130,
           }}
         >
-          <div style={{ position: 'absolute', top: -30, right: -30, width: 120, height: 120, borderRadius: '50%', background: 'rgba(var(--fg-rgb),0.06)' }} />
-          <div style={{ position: 'absolute', bottom: -20, right: 30, width: 80, height: 80, borderRadius: '50%', background: 'rgba(var(--fg-rgb),0.04)' }} />
+          {newYear !== null ? <><BannerFir /><Snow count={14} /></> : (
+            <>
+              <div style={{ position: 'absolute', top: -30, right: -30, width: 120, height: 120, borderRadius: '50%', background: 'rgba(var(--fg-rgb),0.06)' }} />
+              <div style={{ position: 'absolute', bottom: -20, right: 30, width: 80, height: 80, borderRadius: '50%', background: 'rgba(var(--fg-rgb),0.04)' }} />
+            </>
+          )}
           <div style={{ position: 'relative' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(var(--fg-rgb),calc(0.7 * var(--tb)))', marginBottom: 6 }}>
               <Sparkles size={13} color="rgba(var(--fg-rgb),calc(0.8 * var(--tb)))" strokeWidth={2} />
-              {t('home.promo.badge')}
+              {t(`${promo}.badge`, { year: newYear ?? '' })}
             </div>
             <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 6, lineHeight: 1.2 }}>
-              {t('home.promo.title')}
+              {t(`${promo}.title`)}
             </div>
-            <div style={{ fontSize: 13, color: 'rgba(var(--fg-rgb),calc(0.75 * var(--tb)))', marginBottom: 16 }}>
-              {t('home.promo.subtitle')}
+            <div style={{ fontSize: 13, color: 'rgba(var(--fg-rgb),calc(0.75 * var(--tb)))', marginBottom: 16, paddingRight: newYear !== null ? 84 : 0 }}>
+              {t(`${promo}.subtitle`)}
             </div>
             <button
               onClick={() => onNavigate({ name: 'search' })}
               style={{
                 background: 'white', border: 'none', borderRadius: 10,
-                padding: '9px 18px', color: '#080808', fontWeight: 700, fontSize: 13,
+                padding: '9px 18px', color: '#080808', fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap',
                 fontFamily: 'Outfit, Onest, sans-serif',
               }}
             >
