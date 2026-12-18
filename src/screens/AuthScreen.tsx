@@ -391,7 +391,7 @@ export default function AuthScreen() {
         <LanguageSwitcher compact />
       </div>
       <div style={{ textAlign: 'center', marginBottom: 32 }}>
-        <h1 className="gradient-text floaty" style={{ margin: '0 0 6px', fontSize: 32, fontWeight: 900 }}><Wordmark /></h1>
+        <h1 className="gradient-text" style={{ margin: '0 0 6px', fontSize: 32, fontWeight: 900 }}><Wordmark /></h1>
         <p style={{ margin: 0, fontSize: 14, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>
           {view === 'forgot' ? t('auth.resetTitle') : t('auth.tagline')}
         </p>
