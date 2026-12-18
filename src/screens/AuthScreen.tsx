@@ -8,7 +8,7 @@ import ThemeSwitcher from '../ThemeSwitcher'
 import { Checkbox } from '../Controls'
 import { PHONE_AUTH_ENABLED, normalizeUzPhone, formatUzPhone } from '../lib/phone'
 import LegalScreen from './LegalScreen'
-import { Mail, Lock, User, ArrowUp, CheckCircle2, Eye, EyeOff, AlertCircle } from '../icons'
+import { Mail, Lock, User, ArrowUp, CheckCircle2, Eye, EyeOff, AlertCircle, Phone } from '../icons'
 
 type View = 'signin' | 'signup' | 'forgot' | 'confirm' | 'reset-sent' | 'phone'
 
@@ -470,13 +470,22 @@ export default function AuthScreen() {
         <div style={{ textAlign: 'center', marginTop: 4 }}>
           {view === 'signin' && <button type="button" onClick={() => switchView('forgot')} style={linkBtn}>{t('auth.forgot')}</button>}
           {view === 'forgot' && <button type="button" onClick={() => switchView('signin')} style={linkBtn}>{t('auth.backToSignIn')}</button>}
-          {view === 'signin' && PHONE_AUTH_ENABLED && (
-            <div style={{ marginTop: 14 }}>
-              <button type="button" onClick={() => switchView('phone')} style={linkBtn}>{t('auth.usePhone')}</button>
-            </div>
-          )}
         </div>
       </form>
+
+      {/* One SMS code both signs in and creates the account, so it is offered on both tabs. */}
+      {view !== 'forgot' && PHONE_AUTH_ENABLED && (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0 14px', fontSize: 12.5, color: 'rgba(var(--fg-rgb),calc(0.5 * var(--tb)))' }}>
+            <span style={{ flex: 1, height: 1, background: 'rgba(var(--fg-rgb),0.12)' }} />
+            {t('auth.or')}
+            <span style={{ flex: 1, height: 1, background: 'rgba(var(--fg-rgb),0.12)' }} />
+          </div>
+          <button type="button" onClick={() => switchView('phone')} className="glass" style={{ ...primaryBtn, marginTop: 0, background: 'var(--glass-bg)', border: '1px solid rgba(10,186,181,0.45)', color: 'var(--ink)' }}>
+            <Phone size={17} color="var(--accent-text)" strokeWidth={2} /> {t('auth.usePhone')}
+          </button>
+        </>
+      )}
 
       {view !== 'signup' && (
         <p style={{ margin: '24px 0 0', textAlign: 'center', fontSize: 11.5, color: 'rgba(var(--fg-rgb),calc(0.3 * var(--tb)))' }}>
